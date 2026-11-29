@@ -1,0 +1,574 @@
+<div class="home-page-container">
+  <!-- ========================================================================
+       HERO SPECTACULAIRE — DESIGN WANDERBUDGET SUR CIEL ET MONUMENTS
+       ======================================================================== -->
+  <section class="hero-globalvista-section">
+    <!-- Image de Fond : Monuments Mondiaux sur le Globe & Avions dans le Ciel -->
+    <div class="hero-bg-frame">
+      <img
+        src="assets/hero-world-landmarks.jpg"
+        alt="Explorez le Monde avec WanderBudget"
+        class="hero-monuments-bg"
+      />
+      <div class="hero-sky-overlay"></div>
+    </div>
+
+    <div class="container hero-content-wrapper">
+      <!-- Grand Titre -->
+      <h1 class="hero-title-headline">
+        Explorez le Monde<br />
+        En Toute Sérénité
+      </h1>
+
+      <!-- Accroche descriptive -->
+      <p class="hero-lead-text">
+        Planification de séjours au jour le jour, budget maîtrisé en Dinars Tunisiens (TND) et services météo satellite &amp; devises connectés en direct.
+      </p>
+
+      <!-- Boutons d'Action Principaux -->
+      <div class="hero-buttons-row">
+        <a routerLink="/voyages/nouveau" class="btn-primary btn-start-journey">
+          <span>Planifier un Voyage</span>
+          <i class="bi bi-arrow-right"></i>
+        </a>
+
+        <a routerLink="/destinations" class="btn-secondary btn-view-destinations">
+          <i class="bi bi-compass"></i>
+          <span>Voir les Destinations</span>
+        </a>
+      </div>
+
+      <!-- ====================================================================
+           GRANDE CAPSULE EN VERRE DÉPOLI (RECHERCHE & SUGGESTIONS EN DINARS TND)
+           ==================================================================== -->
+      <div class="glass-travel-hub-card">
+        <!-- Barre Blanche Multi-Champs de Recherche (Sans les onglets inactifs) -->
+        <div class="glass-search-inputs-capsule">
+          <!-- Champ DÉPART -->
+          <div class="capsule-segment">
+            <span class="segment-label">Départ</span>
+            <div class="segment-value-row">
+              <i class="bi bi-airplane-engines text-primary"></i>
+              <input
+                type="text"
+                class="segment-input"
+                [(ngModel)]="fromLocation"
+                placeholder="Tunis (TUN)"
+              />
+            </div>
+          </div>
+
+          <!-- Bouton Inversion Swap -->
+          <button class="btn-swap-locations" (click)="swapLocations()" title="Inverser les destinations">
+            <i class="bi bi-arrow-left-right"></i>
+          </button>
+
+          <div class="segment-separator"></div>
+
+          <!-- Champ DESTINATION -->
+          <div class="capsule-segment">
+            <span class="segment-label">Destination</span>
+            <div class="segment-value-row">
+              <i class="bi bi-geo-alt"></i>
+              <input
+                type="text"
+                class="segment-input"
+                [ngModel]="searchQuery()"
+                (ngModelChange)="searchQuery.set($event)"
+                placeholder="Où souhaitez-vous aller ? (Kyoto, Paris...)"
+              />
+            </div>
+          </div>
+
+          <div class="segment-separator"></div>
+
+          <!-- Champ DATE ALLER -->
+          <div class="capsule-segment">
+            <span class="segment-label">Départ</span>
+            <div class="segment-value-row">
+              <i class="bi bi-calendar3"></i>
+              <input
+                type="date"
+                class="segment-input date-input"
+                [(ngModel)]="departDate"
+              />
+            </div>
+          </div>
+
+          <div class="segment-separator"></div>
+
+          <!-- Champ DATE RETOUR -->
+          <div class="capsule-segment">
+            <span class="segment-label">Retour</span>
+            <div class="segment-value-row">
+              <i class="bi bi-calendar3"></i>
+              <input
+                type="date"
+                class="segment-input date-input"
+                [(ngModel)]="returnDate"
+              />
+            </div>
+          </div>
+
+          <div class="segment-separator"></div>
+
+          <!-- Champ VOYAGEURS -->
+          <div class="capsule-segment">
+            <span class="segment-label">Voyageurs</span>
+            <div class="segment-value-row">
+              <i class="bi bi-people"></i>
+              <span class="travelers-display">{{ travelersText }}</span>
+            </div>
+          </div>
+
+          <!-- Bouton RECHERCHER Bleu Électrique -->
+          <a routerLink="/destinations" class="btn-primary btn-capsule-search-blue">
+            <span>Rechercher</span>
+            <i class="bi bi-search"></i>
+          </a>
+        </div>
+
+        <!-- Section Sous-Jacente : SUGGESTIONS POPULAIRES EN DINARS (TND) -->
+        <div class="glass-suggestions-subpanel">
+          <div class="suggestions-header-row">
+            <div class="suggestions-title-tag">
+              <i class="bi bi-stars"></i>
+              <span>DESTINATIONS PHARES &bull; ESTIMATIONS EN DINARS (TND)</span>
+            </div>
+            <a routerLink="/destinations" class="link-see-more">
+              <span>Voir tout le catalogue (9)</span>
+              <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+
+          <!-- Les 4 Cartes Recommandées 100% en Dinars Tunisiens (TND) -->
+          <div class="suggestions-cards-grid">
+            @for (sug of aiSuggestions; track sug.id) {
+              <div class="sug-mini-card" [routerLink]="['/voyages', sug.voyageId]">
+                <div class="sug-img-frame">
+                  <img [src]="sug.image" [alt]="sug.destination" class="sug-img" />
+                </div>
+                <div class="sug-content-meta">
+                  <h4 class="sug-dest-name">{{ sug.destination }}</h4>
+                  <span class="sug-dest-price">À partir de <strong>{{ sug.priceTND | number:'1.0-0' }} TND</strong></span>
+                </div>
+                <button
+                  type="button"
+                  class="btn-sug-heart"
+                  [class.active]="favorites()[sug.id]"
+                  (click)="toggleFavorite(sug.id, $event)"
+                  title="Enregistrer"
+                >
+                  <i [class]="favorites()[sug.id] ? 'bi bi-heart-fill' : 'bi bi-heart'"></i>
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       BARRE DE CONFIANCE & ENGAGEMENTS SOA (Sous le Hero)
+       ======================================================================== -->
+  <section class="trust-guarantees-bar">
+    <div class="container trust-container-flex">
+      <div class="trust-item-block">
+        <div class="trust-icon-wrap">
+          <i class="bi bi-currency-exchange"></i>
+        </div>
+        <div class="trust-texts">
+          <strong>Budgets en Dinars (TND)</strong>
+          <span>Conversions interbancaires ER-API en direct</span>
+        </div>
+      </div>
+
+      <div class="trust-divider"></div>
+
+      <div class="trust-item-block">
+        <div class="trust-icon-wrap">
+          <i class="bi bi-cloud-sun"></i>
+        </div>
+        <div class="trust-texts">
+          <strong>Radar Satellite Open-Meteo</strong>
+          <span>Prévisions météorologiques réelles à 7 jours</span>
+        </div>
+      </div>
+
+      <div class="trust-divider"></div>
+
+      <div class="trust-item-block">
+        <div class="trust-icon-wrap">
+          <i class="bi bi-book"></i>
+        </div>
+        <div class="trust-texts">
+          <strong>Patrimoine Culturel Wikipedia</strong>
+          <span>Extraits historiques et descriptions officielles</span>
+        </div>
+      </div>
+
+      <div class="trust-divider"></div>
+
+      <div class="trust-item-block">
+        <div class="trust-icon-wrap">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <div class="trust-texts">
+          <strong>Architecture SOA Certifiée</strong>
+          <span>Micro-services REST découplés et fiables</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       DESTINATIONS POPULAIRES (Catalogue Connecté au Backend)
+       ======================================================================== -->
+  <section class="section-destinations-block" id="destinations">
+    <div class="container">
+      <div class="section-editorial-header">
+        <div>
+          <span class="section-pretitle">ESCALES DE RÉFÉRENCE</span>
+          <h2 class="section-main-heading">Destinations Populaires</h2>
+          <p class="section-subtext">
+            Parcourez nos 9 itinéraires réels avec météo satellite en direct et budgets suivis en Dinars Tunisiens (TND).
+          </p>
+        </div>
+
+        <div class="carousel-nav-arrows">
+          <button (click)="scrollTrack('left')" class="btn-arrow-circle" title="Précédent">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <button (click)="scrollTrack('right')" class="btn-arrow-circle" title="Suivant">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtres Thématiques -->
+      <div class="category-filters-pills">
+        <button
+          class="cat-filter-btn"
+          [class.active]="activeCategory() === 'all'"
+          (click)="activeCategory.set('all')"
+        >
+          Toutes les escales ({{ voyages().length }})
+        </button>
+
+        <button
+          class="cat-filter-btn"
+          [class.active]="activeCategory() === 'asia'"
+          (click)="activeCategory.set('asia')"
+        >
+          Japon &amp; Asie
+        </button>
+
+        <button
+          class="cat-filter-btn"
+          [class.active]="activeCategory() === 'europe'"
+          (click)="activeCategory.set('europe')"
+        >
+          Europe &amp; Méditerranée
+        </button>
+
+        <button
+          class="cat-filter-btn"
+          [class.active]="activeCategory() === 'budget'"
+          (click)="activeCategory.set('budget')"
+        >
+          Petits Budgets (&le; 3500 TND)
+        </button>
+      </div>
+
+      <!-- Loading / Error -->
+      @if (isLoading()) {
+        <div class="state-feedback-card">
+          <div class="spinner-official"></div>
+          <p>Chargement des fiches de voyage...</p>
+        </div>
+      }
+
+      <!-- Piste des Cartes Destinations -->
+      @if (!isLoading() && !errorMessage()) {
+        <div class="destinations-cards-carousel" id="media-cards-track">
+          @for (v of filteredVoyages(); track v.id) {
+            <div class="destination-card-official" [routerLink]="['/voyages', v.id]">
+              <div class="card-visual-frame">
+                <img
+                  [src]="getDestinationPhoto(v.destination)"
+                  [alt]="v.destination"
+                  loading="lazy"
+                  class="card-destination-photo"
+                />
+                <div class="card-scrim-bottom"></div>
+
+                <button
+                  type="button"
+                  class="btn-favorite-pill"
+                  [class.active]="favorites()[v.id!]"
+                  (click)="toggleFavorite(v.id + '', $event)"
+                  title="Favori"
+                >
+                  <i [class]="favorites()[v.id!] ? 'bi bi-heart-fill' : 'bi bi-heart'"></i>
+                </button>
+
+                <div class="badge-weather-card">
+                  <i [class]="'bi ' + getWeatherSnippet(v.destination).icon"></i>
+                  <span>{{ getWeatherSnippet(v.destination).temp }}</span>
+                </div>
+
+                <div class="badge-duration-card">
+                  <i class="bi bi-calendar3"></i>
+                  <span>{{ calculerDuree(v.dateDepart, v.dateRetour) }} jours</span>
+                </div>
+              </div>
+
+              <div class="card-text-body">
+                <div class="card-header-metadata">
+                  <span class="card-country-label">{{ getCountry(v.destination) }}</span>
+                  <span class="card-travelers-count">
+                    <i class="bi bi-people"></i> {{ v.nbVoyageurs }} pers.
+                  </span>
+                </div>
+
+                <h3 class="card-city-title">{{ v.destination }}</h3>
+
+                <div class="card-footer-pricing">
+                  <div class="pricing-stack">
+                    <span class="pricing-tnd">
+                      {{ v.budgetTND | number:'1.0-0' }} <small>TND</small>
+                    </span>
+                    @if (v.id && convertedEur()[v.id]) {
+                      <span class="pricing-eur">
+                        &approx; {{ convertedEur()[v.id] | number:'1.0-0' }} €
+                      </span>
+                    }
+                  </div>
+
+                  <a [routerLink]="['/voyages', v.id]" class="btn-card-details" (click)="$event.stopPropagation()">
+                    <span>Détails</span>
+                    <i class="bi bi-arrow-right"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SERVICES INTELLIGENTS SOA EN TEMPS RÉEL
+       ======================================================================== -->
+  <section class="section-services-soa-block" id="services">
+    <div class="container">
+      <div class="section-editorial-header">
+        <div>
+          <span class="section-pretitle">ARCHITECTURE SOA LIVE</span>
+          <h2 class="section-main-heading">Services Connectés en Temps Réel</h2>
+          <p class="section-subtext">
+            Des services web interbancaires et météorologiques fiables intégrés directement à vos carnets de route.
+          </p>
+        </div>
+        <a routerLink="/services" class="btn-secondary">
+          <i class="bi bi-sliders"></i>
+          <span>Ouvrir la Suite SOA</span>
+        </a>
+      </div>
+
+      <div class="services-soa-grid">
+        <!-- Service 1 : Open-Meteo -->
+        <div class="service-soa-card">
+          <div class="soa-card-top">
+            <div class="soa-service-badge">
+              <span class="dot-live-green"></span>
+              <span>Open-Meteo REST API</span>
+            </div>
+            <i class="bi bi-cloud-sun soa-big-icon"></i>
+          </div>
+          <h3 class="soa-card-title">Radar Météorologique</h3>
+          <p class="soa-card-desc">
+            Prévisions précises à 7 jours calculées d'après les coordonnées GPS réelles de chaque escale pour préparer vos bagages sans surprise.
+          </p>
+          <div class="soa-card-footer">
+            <span class="soa-meta-pill">Flux Satellite Live</span>
+          </div>
+        </div>
+
+        <!-- Service 2 : ExchangeRate-API -->
+        <div class="service-soa-card featured-soa">
+          <div class="soa-card-top">
+            <div class="soa-service-badge">
+              <span class="dot-live-green"></span>
+              <span>ER-API Live Rates</span>
+            </div>
+            <i class="bi bi-currency-exchange soa-big-icon text-primary"></i>
+          </div>
+          <h3 class="soa-card-title">Conversions Monétaires</h3>
+          <p class="soa-card-desc">
+            Calcul en direct des équivalences entre le Dinar Tunisien (TND) et les devises internationales (EUR, USD, GBP, MAD).
+          </p>
+          <div class="soa-card-footer">
+            <button (click)="openDeviseModal()" class="btn-primary btn-sm">
+              <i class="bi bi-calculator"></i>
+              <span>Tester le Convertisseur</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Service 3 : Wikipedia Cultural Guide -->
+        <div class="service-soa-card">
+          <div class="soa-card-top">
+            <div class="soa-service-badge">
+              <span class="dot-live-green"></span>
+              <span>Wikipedia REST API</span>
+            </div>
+            <i class="bi bi-book soa-big-icon"></i>
+          </div>
+          <h3 class="soa-card-title">Patrimoine Culturel</h3>
+          <p class="soa-card-desc">
+            Informations encyclopédiques officielles extraites pour enrichir chaque destination d'un contexte historique et patrimonial.
+          </p>
+          <div class="soa-card-footer">
+            <span class="soa-meta-pill">Articles Wikipédia FR</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       FOOTER UNIFIÉ
+       ======================================================================== -->
+  <footer class="footer-globalvista-unified">
+    <div class="container footer-content-grid">
+      <div class="footer-brand-column">
+        <div class="footer-logo-row">
+          <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="28" fill="#0284C7" />
+            <path d="M19 18C22 15 26 16 29 20C32 23 28 28 24 29C21 30 18 25 17 23C16 21 17 19 19 18Z" fill="#FFFFFF" />
+            <path d="M35 15C38 12 43 14 46 17C48 20 47 24 44 25C41 26 37 25 36 21C35 18 34 16 35 15Z" fill="#FFFFFF" />
+            <path d="M29 32C32 29 37 31 40 35C41 38 38 43 35 44C32 45 30 41 29 39C28 36 28 33 29 32Z" fill="#FFFFFF" />
+            <path d="M6 48C11 24 32 8 54 13C64 16 65 27 58 37C50 50 26 58 10 53" stroke="#FFFFFF" stroke-width="3" fill="none" />
+            <path d="M54 13L59 10L57 14L62 16L56 17L53 22L52 17L47 16L54 13Z" fill="#FFFFFF" />
+          </svg>
+          <span class="footer-brand-name">Wander<span class="brand-name-light">Budget</span></span>
+        </div>
+        <p class="footer-brand-mission">
+          Planification de voyages, suivi budgétaire en Dinars Tunisiens (TND) et intégrations de services web REST (Open-Meteo, ER-API, Wikipedia).
+        </p>
+      </div>
+
+      <div class="footer-links-column">
+        <h4 class="footer-col-title">Navigation</h4>
+        <ul class="footer-links-list">
+          <li><a routerLink="/">Accueil</a></li>
+          <li><a routerLink="/destinations">Destinations</a></li>
+          <li><a routerLink="/voyages/nouveau">Planifier un Séjour</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links-column">
+        <h4 class="footer-col-title">Services SOA</h4>
+        <ul class="footer-links-list">
+          <li><a routerLink="/services">Open-Meteo Satellite</a></li>
+          <li><a routerLink="/services">ER-API Devises TND</a></li>
+          <li><a routerLink="/services">Wikipedia Culturel</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links-column">
+        <h4 class="footer-col-title">Architecture SOA</h4>
+        <p class="footer-tech-note">
+          Toutes les devises sont calculées d'après les cours officiels en temps réel. Les données météo sont issues du satellite haute résolution Open-Meteo.
+        </p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom-copyright">
+      <p>&copy; 2026 WanderBudget &bull; Tous droits réservés.</p>
+    </div>
+  </footer>
+</div>
+
+<!-- Modale de Test Devises ER-API -->
+@if (isDeviseModalOpen()) {
+  <div class="modal-overlay" (click)="closeDeviseModal()">
+    <div class="modal-dialog-official" (click)="$event.stopPropagation()">
+      <div class="modal-head-row">
+        <div>
+          <span class="badge-tag badge-tag-terracotta">TAUX ER-API</span>
+          <h3 class="modal-heading">Simulateur Devises TND</h3>
+          <p class="modal-subheading">Test interactif du convertisseur interbancaire</p>
+        </div>
+        <button (click)="closeDeviseModal()" class="btn-close-circle" aria-label="Fermer">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="modal-body-content">
+        <div class="converter-modal-inputs-grid mb-3">
+          <div class="form-group-field">
+            <label class="form-label-official" for="homeModalMontant">1. Montant en Dinars Tunisiens (TND) *</label>
+            <input
+              id="homeModalMontant"
+              type="number"
+              class="form-input-official"
+              [(ngModel)]="modalMontant"
+              (ngModelChange)="calculerModalDevise()"
+              placeholder="3000"
+              min="1"
+            />
+          </div>
+
+          <div class="form-group-field">
+            <label class="form-label-official" for="homeModalDeviseTarget">2. Devise cible souhaitée *</label>
+            <select
+              id="homeModalDeviseTarget"
+              class="form-select-official"
+              [(ngModel)]="modalDeviseChoisie"
+              (ngModelChange)="onModalDeviseChange($event)"
+            >
+              @for (d of devisesDisponibles; track d.code) {
+                <option [value]="d.code">{{ d.drapeau }} {{ d.nom }} ({{ d.code }} - {{ d.symbole }})</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        @if (isLoadingModalDevise()) {
+          <div class="conv-modal-loading">
+            <div class="spinner-official"></div>
+            <span>Calcul du cours en direct...</span>
+          </div>
+        } @else if (modalConversionResult()) {
+          <!-- Affichage du résultat de la devise choisie uniquement -->
+          <div class="modal-conversion-highlight-card">
+            <div class="mch-top-label">
+              <span>Montant converti automatiquement</span>
+              <span class="mch-badge">{{ modalConversionResult()?.nomDevise }} ({{ modalDeviseChoisie }})</span>
+            </div>
+            <div class="mch-result-value font-serif">
+              {{ modalConversionResult()?.montantConverti | number:'1.2-2' }}
+              <span class="mch-symbol">{{ modalConversionResult()?.symboleDevise || modalDeviseChoisie }}</span>
+            </div>
+            <div class="mch-rates-explanation">
+              <span class="mch-eq">1 TND = {{ modalConversionResult()?.tauxDirect }} {{ modalDeviseChoisie }}</span>
+              <span class="mch-sep">&bull;</span>
+              <span class="mch-eq">1 {{ modalDeviseChoisie }} &approx; {{ modalConversionResult()?.tauxInverse }} TND</span>
+            </div>
+          </div>
+
+          <div class="modal-meta-timestamp mt-2">
+            <i class="bi bi-clock"></i>
+            <span>Dernière mise à jour ER-API interbancaire : {{ modalConversionResult()?.lastUpdate }}</span>
+          </div>
+        }
+      </div>
+      <div class="modal-actions-footer">
+        <button (click)="closeDeviseModal()" class="btn-secondary w-100">Fermer la fenêtre</button>
+      </div>
+    </div>
+  </div>
+}

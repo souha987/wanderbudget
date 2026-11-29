@@ -1,0 +1,187 @@
+<header class="navbar-header-globalvista official-header-navbar" [class.nav-transparent-hero]="isHomePage()" [class.nav-solid-light]="!isHomePage()" [class.navbar-homepage-transparent]="isHomePage()">
+  <div class="nav-container navbar-wrapper container">
+    <!-- Marque & Identité Visuelle -->
+    <a routerLink="/" class="brand-link-official brand-identity-anchor" (click)="closeMobileMenu()">
+      <div class="brand-emblem-svg-wrap brand-monogram">
+        <img src="assets/logo-icon.svg" alt="WanderBudget Logo" class="brand-logo-img brand-monogram-img" width="42" height="42" />
+      </div>
+      <div class="brand-title-wrap brand-text-stack">
+        <span class="brand-name brand-name-primary font-serif">Wander<span class="brand-name-light">Budget</span></span>
+        <span class="brand-tagline brand-kicker-secondary">Architecture SOA &bull; TND</span>
+      </div>
+    </a>
+
+    <!-- Navigation Principale Desktop -->
+    <nav class="nav-links-desktop">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-anchor"
+      >
+        <span>Accueil</span>
+        <div class="active-indicator-bar"></div>
+      </a>
+
+      <a
+        routerLink="/destinations"
+        routerLinkActive="active"
+        class="nav-anchor"
+      >
+        <span>Destinations</span>
+        <div class="active-indicator-bar"></div>
+      </a>
+
+      <!-- Bouton Pill Convertisseur Devises TND ER-API -->
+      <button
+        type="button"
+        (click)="openDeviseModal()"
+        class="nav-anchor btn-nav-pill-currency"
+        title="Ouvrir le Convertisseur de Devises TND"
+      >
+        <i class="bi bi-currency-exchange"></i>
+        <span>Devises TND</span>
+        <span class="badge-tag-mini-live">Direct</span>
+      </button>
+
+      <a
+        routerLink="/services"
+        routerLinkActive="active"
+        class="nav-anchor"
+      >
+        <span>Services SOA</span>
+        <div class="active-indicator-bar"></div>
+      </a>
+    </nav>
+
+    <!-- Action Principale Directe : Planifier un voyage -->
+    <div class="nav-actions-desktop">
+      <a routerLink="/voyages/nouveau" class="btn-primary btn-plan-nav">
+        <i class="bi bi-plus-lg"></i>
+        <span>Planifier un Voyage</span>
+      </a>
+    </div>
+
+    <!-- Bouton Mobile Hamburger -->
+    <button
+      class="btn-hamburger-mobile"
+      (click)="toggleMobileMenu()"
+      [attr.aria-expanded]="isMobileMenuOpen()"
+      aria-label="Menu"
+    >
+      <i [class]="isMobileMenuOpen() ? 'bi bi-x-lg' : 'bi bi-list'"></i>
+    </button>
+  </div>
+
+  <!-- Tiroir Mobile -->
+  @if (isMobileMenuOpen()) {
+    <div class="mobile-nav-drawer">
+      <a routerLink="/" class="mobile-nav-link" (click)="closeMobileMenu()">
+        <i class="bi bi-house"></i>
+        <span>Accueil</span>
+      </a>
+      <a routerLink="/destinations" class="mobile-nav-link" (click)="closeMobileMenu()">
+        <i class="bi bi-geo-alt"></i>
+        <span>Destinations</span>
+      </a>
+      <button class="mobile-nav-link" (click)="openDeviseModal()">
+        <i class="bi bi-currency-exchange"></i>
+        <span>Devises TND (ER-API)</span>
+      </button>
+      <a routerLink="/services" class="mobile-nav-link" (click)="closeMobileMenu()">
+        <i class="bi bi-cpu"></i>
+        <span>Services SOA (Météo, Devises, Places, Wiki)</span>
+      </a>
+
+      <div class="mobile-drawer-cta">
+        <a routerLink="/voyages/nouveau" class="btn-primary w-100" (click)="closeMobileMenu()">
+          <i class="bi bi-plus-lg"></i>
+          <span>Planifier un Voyage</span>
+        </a>
+      </div>
+    </div>
+  }
+</header>
+
+<!-- Modale de conversion des devises ER-API en direct (Exigence 6) -->
+@if (isModalOpen()) {
+  <div class="modal-overlay" (click)="closeDeviseModal()">
+    <div class="modal-dialog-official" (click)="$event.stopPropagation()">
+      <div class="modal-head-row">
+        <div>
+          <span class="badge-tag badge-tag-terracotta">SERVICE EXTERNE 2 : ER-API</span>
+          <h3 class="modal-heading font-serif">Convertisseur de Devises TND</h3>
+          <p class="modal-subheading">Saisissez un montant en TND et choisissez la devise souhaitée pour une conversion automatique.</p>
+        </div>
+        <button (click)="closeDeviseModal()" class="btn-close-circle" aria-label="Fermer">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="modal-body-content">
+        <!-- Grille de saisie : Montant TND & Choix de la Devise Cible -->
+        <div class="converter-modal-inputs-grid">
+          <div class="form-group-field">
+            <label class="form-label-official" for="montantTND">1. Montant en Dinars Tunisiens (TND) *</label>
+            <input
+              id="montantTND"
+              type="number"
+              class="form-input-official"
+              [(ngModel)]="montantSaisi"
+              (ngModelChange)="calculerConversion()"
+              placeholder="1000"
+              min="1"
+            />
+          </div>
+
+          <div class="form-group-field">
+            <label class="form-label-official" for="selectDevise">2. Devise cible souhaitée *</label>
+            <select
+              id="selectDevise"
+              class="form-select-official"
+              [(ngModel)]="deviseChoisie"
+              (ngModelChange)="onChangementDevise($event)"
+            >
+              @for (d of devisesDisponibles; track d.code) {
+                <option [value]="d.code">{{ d.drapeau }} {{ d.nom }} ({{ d.code }} - {{ d.symbole }})</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        @if (isLoadingDevise()) {
+          <div class="conv-modal-loading">
+            <div class="spinner-official"></div>
+            <span>Calcul de conversion en temps réel...</span>
+          </div>
+        } @else if (resultatDevise()) {
+          <!-- Résultat Majeur de la Conversion (Exigence 6) -->
+          <div class="modal-conversion-highlight-card">
+            <div class="mch-top-label">
+              <span>Montant converti automatiquement</span>
+              <span class="mch-badge">{{ resultatDevise()?.nomDevise }} ({{ deviseChoisie }})</span>
+            </div>
+            <div class="mch-result-value font-serif">
+              {{ resultatDevise()?.montantConverti | number:'1.2-2' }}
+              <span class="mch-symbol">{{ resultatDevise()?.symboleDevise || deviseChoisie }}</span>
+            </div>
+            <div class="mch-rates-explanation">
+              <span class="mch-eq">1 TND = {{ resultatDevise()?.tauxDirect }} {{ deviseChoisie }}</span>
+              <span class="mch-sep">&bull;</span>
+              <span class="mch-eq">1 {{ deviseChoisie }} &approx; {{ resultatDevise()?.tauxInverse }} TND</span>
+            </div>
+          </div>
+
+          <div class="modal-meta-timestamp">
+            <i class="bi bi-clock"></i>
+            <span>Dernière mise à jour ER-API interbancaire : {{ resultatDevise()?.lastUpdate }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="modal-actions-footer">
+        <button (click)="closeDeviseModal()" class="btn-secondary w-100">Fermer la fenêtre</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,577 @@
+/* ==========================================================================
+   WanderBudget / GlobalVista — DESIGN SYSTEM OFFICIEL
+   Inspiré exactement du template de référence (Bleu Azur, Ciel, Globe, Glassmorphism)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  /* ==========================================================================
+     1. PALETTE CHROMATIQUE OFFICIELLE
+     ========================================================================== */
+  --color-primary: #0066FF;         /* Royal / Electric Blue : CTA boutons, accents vifs */
+  --color-primary-hover: #0052CC;
+  --color-primary-glow: rgba(0, 102, 255, 0.35);
+
+  --color-terracotta: #0066FF;      /* Harmonisé vers le bleu vif du template */
+  --color-terracotta-hover: #0052CC;
+  --color-sand: #38BDF8;            /* Harmonisé vers le cyan / sky */
+  --color-cream: #F0F7FF;           /* Harmonisé vers un bleu glacier très doux */
+
+  --color-sky: #38BDF8;            /* Sky Blue / Cyan : Détails, sous-titres, badges */
+  --color-navy: #0A192F;           /* Deep Midnight Navy : Textes forts, titres */
+  --color-navy-light: #1E293B;
+
+  --color-white: #FFFFFF;          /* Blanc pur : Cartes, surfaces, textes hero */
+  --color-bg-light: #F8FAFC;       /* Fond doux très clair */
+  --color-muted: #64748B;          /* Muted text : Textes secondaires */
+  --color-border: #E2E8F0;         /* Bordures subtiles */
+
+  /* Glassmorphism Tokens */
+  --glass-bg: rgba(255, 255, 255, 0.16);
+  --glass-border: rgba(255, 255, 255, 0.35);
+  --glass-shadow: 0 20px 50px rgba(0, 20, 60, 0.25);
+  --glass-blur: blur(20px);
+
+  /* Couleurs fonctionnelles */
+  --color-success: #10B981;
+  --color-success-bg: #ECFDF5;
+  --color-warning: #F59E0B;
+  --color-warning-bg: #FFFBEB;
+  --color-error: #EF4444;
+  --color-error-bg: #FEF2F2;
+
+  /* ==========================================================================
+     2. TYPOGRAPHIE
+     ========================================================================== */
+  --font-main: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  /* ==========================================================================
+     3. ESPACEMENTS & RAYONS
+     ========================================================================== */
+  --radius-sm: 8px;
+  --radius-btn: 9999px;            /* Boutons pilules élégants comme le template */
+  --radius-input: 12px;
+  --radius-card: 20px;
+  --radius-modal: 24px;
+  --radius-pill: 9999px;
+
+  --shadow-sm: 0 2px 8px rgba(10, 25, 47, 0.05);
+  --shadow-card: 0 10px 30px -5px rgba(10, 25, 47, 0.08);
+  --shadow-card-hover: 0 20px 40px -8px rgba(0, 102, 255, 0.16);
+  --shadow-modal: 0 25px 60px -10px rgba(0, 20, 60, 0.35);
+}
+
+/* ==========================================================================
+   RESET & STRUCTURE GLOBALE
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-main);
+  background-color: var(--color-bg-light);
+  color: var(--color-navy);
+  font-size: 16px;
+  line-height: 1.5;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 1.25rem;
+  }
+}
+
+/* ==========================================================================
+   TYPOGRAPHIE
+   ========================================================================== */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-main);
+  color: var(--color-navy);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.font-serif {
+  font-family: var(--font-main) !important;
+  font-weight: 800 !important;
+}
+
+p {
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   BOUTONS OFFICIELS (Pilules & Teintes du Template)
+   ========================================================================== */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--color-primary);
+  color: #ffffff !important;
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn);
+  padding: 0.85rem 1.75rem;
+  font-family: var(--font-main);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 14px var(--color-primary-glow);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px var(--color-primary-glow);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: rgba(255, 255, 255, 0.9);
+  color: var(--color-navy) !important;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-btn);
+  padding: 0.85rem 1.75rem;
+  font-family: var(--font-main);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+  background-color: #ffffff;
+  border-color: var(--color-primary);
+  color: var(--color-primary) !important;
+  transform: translateY(-2px);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: transparent;
+  color: var(--color-navy);
+  border: none;
+  padding: 0.65rem 1rem;
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: var(--radius-btn);
+  transition: all 0.2s ease;
+}
+
+.btn-ghost:hover {
+  background-color: rgba(0, 102, 255, 0.08);
+  color: var(--color-primary);
+}
+
+.btn-destructive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: var(--color-error-bg);
+  color: var(--color-error) !important;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--radius-btn);
+  padding: 0.65rem 1.15rem;
+  font-family: var(--font-main);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-destructive:hover {
+  background-color: #FEE2E2;
+  border-color: var(--color-error);
+}
+
+.btn-sm {
+  padding: 0.5rem 1.15rem;
+  font-size: 0.82rem;
+}
+
+/* ==========================================================================
+   BADGES & PILLS
+   ========================================================================== */
+.badge-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.badge-tag-terracotta {
+  background: rgba(0, 102, 255, 0.12);
+  color: var(--color-primary);
+  border: 1px solid rgba(0, 102, 255, 0.25);
+}
+
+.badge-tag-cream {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+/* Badges Spécifiques SOA - Catégories d'activités & expériences */
+.cat-badge-pill {
+  font-size: 0.72rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.badge-musee {
+  background-color: #EEF2FF;
+  color: #4F46E5;
+  border: 1px solid rgba(79, 70, 229, 0.2);
+}
+
+.badge-monument {
+  background-color: #FEF3C7;
+  color: #B45309;
+  border: 1px solid rgba(180, 83, 9, 0.2);
+}
+
+.badge-parc {
+  background-color: #ECFDF5;
+  color: #047857;
+  border: 1px solid rgba(4, 120, 87, 0.2);
+}
+
+.badge-gastronomie, .badge-resto {
+  background-color: #FFF7ED;
+  color: #C2410C;
+  border: 1px solid rgba(194, 65, 12, 0.2);
+}
+
+.badge-loisirs, .badge-loisir {
+  background-color: #FAF5FF;
+  color: #7E22CE;
+  border: 1px solid rgba(126, 34, 206, 0.2);
+}
+
+.badge-excursion {
+  background-color: #F0F9FF;
+  color: #0369A1;
+  border: 1px solid rgba(3, 105, 161, 0.2);
+}
+
+/* ==========================================================================
+   CHAMPS DE FORMULAIRE
+   ========================================================================== */
+.form-group-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
+}
+
+.form-label-official {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.form-input-official,
+.form-select-official {
+  width: 100%;
+  height: 48px;
+  background-color: #ffffff;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-input);
+  padding: 0 1.15rem;
+  font-family: var(--font-main);
+  font-size: 0.92rem;
+  color: var(--color-navy);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+.form-select-official {
+  padding-right: 2.5rem;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230A192F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 16px;
+}
+
+.form-input-official:focus,
+.form-select-official:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.15);
+}
+
+.form-input-official.with-icon {
+  padding-left: 2.85rem;
+}
+
+.input-icon-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.input-prefix-icon {
+  position: absolute;
+  left: 1.15rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-muted);
+  font-size: 1.1rem;
+}
+
+.form-grid-two-cols {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .form-grid-two-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   SPINNER OFFICIEL
+   ========================================================================== */
+.spinner-official {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid rgba(0, 102, 255, 0.2);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Feedback States */
+.state-feedback-card {
+  padding: 4rem 2rem;
+  text-align: center;
+  background: #ffffff;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin: 2rem 0;
+}
+
+.state-feedback-card.error-card {
+  border-color: rgba(239, 68, 68, 0.3);
+  background-color: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.state-feedback-card.empty-card i {
+  font-size: 2.5rem;
+  color: var(--color-primary);
+}
+
+
+/* ==========================================================================
+   GLOBAL BRAND LOGO CONSTRAINTS
+   ========================================================================== */
+.brand-logo-img,
+.brand-monogram-img,
+header img[src*="logo"] {
+  width: 42px !important;
+  height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
+  object-fit: contain !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+
+/* Modal Convertisseur de Devises partagé */
+.converter-modal-inputs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.converter-modal-inputs-grid .form-group-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.converter-modal-inputs-grid .form-label-official {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.converter-modal-inputs-grid .form-input-official,
+.converter-modal-inputs-grid .form-select-official {
+  width: 100%;
+  height: 48px;
+  background-color: #ffffff;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-input);
+  padding: 0 1.15rem;
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+  color: var(--color-navy);
+  outline: none;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.converter-modal-inputs-grid .form-select-official {
+  padding-right: 2.5rem;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230A192F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.15rem center;
+  background-size: 16px;
+}
+
+.converter-modal-inputs-grid .form-input-official:focus,
+.converter-modal-inputs-grid .form-select-official:focus {
+  border-color: #0066FF;
+  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.15);
+}
+
+@media (max-width: 600px) {
+  .converter-modal-inputs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.conv-modal-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.modal-conversion-highlight-card {
+  background: linear-gradient(135deg, var(--color-navy) 0%, #1e3a5f 100%);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 4px 16px rgba(10, 25, 47, 0.15);
+}
+
+.mch-top-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 0.5rem;
+}
+
+.mch-badge {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 0.15rem 0.55rem;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.mch-result-value {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+
+.mch-symbol {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #38bdf8;
+  margin-left: 0.35rem;
+}
+
+.mch-rates-explanation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+}
+
+.mch-sep {
+  opacity: 0.5;
+}
+
+.modal-meta-timestamp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}

@@ -1,0 +1,274 @@
+<div class="dashboard-page-container container">
+  <!-- En-tête Utilisateur & Statut -->
+  <header class="dash-user-header">
+    <div class="user-greeting-meta">
+      <span class="badge-tag badge-tag-cream">
+        <i class="bi bi-person-check-fill text-terracotta"></i> ESPACE PERSONNEL TRAVELTECH
+      </span>
+      <h1 class="dash-welcome-title font-serif">
+        Bonjour, {{ authService.currentUser().prenom }}
+      </h1>
+      <p class="dash-welcome-subtitle">
+        {{ currentDateStr }} &bull; Hub de départ : <strong>{{ authService.currentUser().villeDepart }}</strong>
+      </p>
+    </div>
+
+    <div class="dash-header-actions">
+      <a routerLink="/voyages/nouveau" class="btn-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span>Nouveau Séjour</span>
+      </a>
+      <a routerLink="/services" class="btn-secondary">
+        <i class="bi bi-cpu"></i>
+        <span>Services SOA</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- États de Chargement ou d'Erreur -->
+  @if (isLoading()) {
+    <div class="state-feedback-card">
+      <div class="spinner-official"></div>
+      <p>Synchronisation de votre cockpit financier...</p>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="state-feedback-card error-card">
+      <i class="bi bi-exclamation-triangle"></i>
+      <span>{{ errorMessage() }}</span>
+      <button (click)="chargerDonnees()" class="btn-secondary btn-sm">Réessayer</button>
+    </div>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+    <!-- 4 Cartes Statistiques / KPIs Éléguantes (Section 1.D) -->
+    <div class="kpi-cards-grid">
+      <!-- KPI 1 : Total Séjours -->
+      <div class="kpi-stat-card">
+        <div class="kpi-card-top">
+          <span class="kpi-label">Voyages Planifiés</span>
+          <div class="kpi-icon-pill">
+            <i class="bi bi-airplane-engines text-terracotta"></i>
+          </div>
+        </div>
+        <div class="kpi-value font-serif">{{ kpis().nbVoyages }}</div>
+        <div class="kpi-footer-note">
+          <i class="bi bi-check2-circle text-success"></i>
+          <span>{{ kpis().totalActivites }} activités réparties</span>
+        </div>
+      </div>
+
+      <!-- KPI 2 : Budget Global Alloué -->
+      <div class="kpi-stat-card">
+        <div class="kpi-card-top">
+          <span class="kpi-label">Budget Global Alloué</span>
+          <div class="kpi-icon-pill">
+            <i class="bi bi-wallet2 text-navy"></i>
+          </div>
+        </div>
+        <div class="kpi-value font-serif">
+          {{ kpis().totalBudget | number:'1.0-0' }} <small>TND</small>
+        </div>
+        <div class="kpi-footer-note">
+          <span>Enveloppe budgétaire totale</span>
+        </div>
+      </div>
+
+      <!-- KPI 3 : Dépenses Réelles Estimées -->
+      <div class="kpi-stat-card">
+        <div class="kpi-card-top">
+          <span class="kpi-label">Activités &amp; Visites</span>
+          <div class="kpi-icon-pill">
+            <i class="bi bi-receipt text-terracotta"></i>
+          </div>
+        </div>
+        <div class="kpi-value font-serif text-terracotta">
+          {{ kpis().totalDepenses | number:'1.0-0' }} <small>TND</small>
+        </div>
+        <div class="kpi-footer-note">
+          <span>{{ kpis().ratio }}% de l'enveloppe engagée</span>
+        </div>
+      </div>
+
+      <!-- KPI 4 : Solde Net Restant -->
+      <div class="kpi-stat-card" [class.kpi-negative]="kpis().solde < 0">
+        <div class="kpi-card-top">
+          <span class="kpi-label">Solde Net Restant</span>
+          <div class="kpi-icon-pill">
+            <i [class]="kpis().solde >= 0 ? 'bi bi-shield-check text-success' : 'bi bi-exclamation-triangle text-error'"></i>
+          </div>
+        </div>
+        <div class="kpi-value font-serif" [class.text-success]="kpis().solde >= 0" [class.text-error]="kpis().solde < 0">
+          {{ kpis().solde | number:'1.0-0' }} <small>TND</small>
+        </div>
+        <div class="kpi-footer-note">
+          @if (kpis().solde >= 0) {
+            <span class="text-success"><i class="bi bi-arrow-up-right"></i> Budget parfaitement équilibré</span>
+          } @else {
+            <span class="text-error"><i class="bi bi-arrow-down-right"></i> Dépassement budgétaire à ajuster</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Deux Colonnes : Graphique Budget & Widget Devises ER-API -->
+    <div class="dashboard-analytics-grid">
+      <!-- Colonne 1 : Graphique de Répartition Budgétaire -->
+      <div class="dash-panel-card">
+        <div class="dash-panel-header">
+          <div>
+            <h3 class="dash-panel-title font-serif">Analyse Budgétaire par Destination</h3>
+            <span class="dash-panel-sub">Comparatif Budget Alloué vs Activités Programmées (TND)</span>
+          </div>
+          <a routerLink="/voyages" class="btn-ghost btn-sm">Voir tout</a>
+        </div>
+
+        <div class="budget-bars-list">
+          @for (dest of topDestinationsBudget(); track dest.id) {
+            <div class="dest-bar-item">
+              <div class="dest-bar-meta">
+                <span class="dest-bar-city font-serif">{{ dest.nom }}</span>
+                <span class="dest-bar-vals">
+                  <strong>{{ dest.depenses | number:'1.0-0' }}</strong> / {{ dest.budget | number:'1.0-0' }} TND
+                  <span class="dest-bar-pct">({{ dest.pourcentage }}%)</span>
+                </span>
+              </div>
+              <div class="dest-progress-rail">
+                <div
+                  class="dest-progress-fill"
+                  [style.width.%]="dest.pourcentage"
+                  [class.fill-warning]="dest.pourcentage > 80 && dest.pourcentage <= 95"
+                  [class.fill-danger]="dest.pourcentage > 95"
+                ></div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Colonne 2 : Widget Rapide Devises ER-API Live -->
+      <div class="dash-panel-card">
+        <div class="dash-panel-header">
+          <div>
+            <h3 class="dash-panel-title font-serif">Calculateur de Devises Express</h3>
+            <span class="dash-panel-sub">Taux de change interbancaires en direct (ER-API)</span>
+          </div>
+          <span class="dot-live-status" title="Flux actif"></span>
+        </div>
+
+        <div class="quick-currency-widget">
+          <label class="form-label-official" for="quickMontant">Montant en Dinars Tunisiens (TND)</label>
+          <div class="input-with-button-row">
+            <input
+              id="quickMontant"
+              type="number"
+              class="form-input-official"
+              [(ngModel)]="quickMontant"
+              (keyup.enter)="actualiserDevises()"
+              placeholder="2000"
+              min="1"
+            />
+            <button (click)="actualiserDevises()" class="btn-primary" [disabled]="isLoadingQuickDevise()">
+              @if (isLoadingQuickDevise()) {
+                <div class="spinner-official"></div>
+              } @else {
+                <span>Calculer</span>
+              }
+            </button>
+          </div>
+
+          @if (quickDeviseResult()) {
+            <div class="quick-rates-grid">
+              <div class="quick-rate-box">
+                <span class="q-code">🇪🇺 EUR</span>
+                <span class="q-val">{{ quickDeviseResult()?.EUR | number:'1.2-2' }} €</span>
+              </div>
+              <div class="quick-rate-box">
+                <span class="q-code">🇺🇸 USD</span>
+                <span class="q-val">{{ quickDeviseResult()?.USD | number:'1.2-2' }} $</span>
+              </div>
+              <div class="quick-rate-box">
+                <span class="q-code">🇬🇧 GBP</span>
+                <span class="q-val">{{ quickDeviseResult()?.GBP | number:'1.2-2' }} £</span>
+              </div>
+              <div class="quick-rate-box">
+                <span class="q-code">🇲🇦 MAD</span>
+                <span class="q-val">{{ quickDeviseResult()?.MAD | number:'1.2-2' }} DH</span>
+              </div>
+            </div>
+            <span class="quick-timestamp">
+              <i class="bi bi-clock"></i> {{ quickDeviseResult()?.lastUpdate }}
+            </span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Liste des Voyages Planifiés -->
+    <div class="dash-trips-section">
+      <div class="section-editorial-header">
+        <div>
+          <span class="section-pretitle">CARNET DE BORD</span>
+          <h2 class="section-main-heading font-serif">Mes Séjours &amp; Itinéraires</h2>
+        </div>
+        <a routerLink="/voyages/nouveau" class="btn-primary">
+          <i class="bi bi-plus-lg"></i>
+          <span>Planifier un Voyage</span>
+        </a>
+      </div>
+
+      <div class="trips-cards-list">
+        @for (v of voyages(); track v.id) {
+          <div class="trip-row-card">
+            <!-- Vignette Photo -->
+            <div class="trip-thumbnail-frame">
+              <img [src]="getPhoto(v.destination)" [alt]="v.destination" class="trip-thumbnail-img" />
+            </div>
+
+            <!-- Infos de Voyage -->
+            <div class="trip-details-col">
+              <div class="trip-tags-row">
+                <span class="badge-tag badge-tag-cream">
+                  <i class="bi bi-calendar-event"></i> {{ v.dateDepart }} &mdash; {{ v.dateRetour }}
+                </span>
+                <span class="badge-tag badge-tag-cream">
+                  <i class="bi bi-people"></i> {{ v.nbVoyageurs }} voyageur(s)
+                </span>
+                <span class="badge-tag badge-tag-cream">
+                  <i class="bi bi-list-check"></i> {{ v.activites?.length || 0 }} étape(s)
+                </span>
+              </div>
+
+              <h3 class="trip-destination-title font-serif">{{ v.destination }}</h3>
+
+              <!-- Jauge de Budget pour ce Voyage -->
+              <div class="trip-budget-progress-block">
+                <div class="trip-progress-labels">
+                  <span>Activités : <strong>{{ getDepensesVoyage(v) | number:'1.0-0' }} TND</strong></span>
+                  <span>Budget : <strong>{{ v.budgetTND | number:'1.0-0' }} TND</strong> ({{ getPourcentageVoyage(v) }}%)</span>
+                </div>
+                <div class="trip-progress-track">
+                  <div class="trip-progress-bar" [style.width.%]="getPourcentageVoyage(v)"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions Rapides -->
+            <div class="trip-actions-col">
+              <a [routerLink]="['/voyages', v.id]" class="btn-primary btn-sm">
+                <i class="bi bi-eye"></i>
+                <span>Gérer l'Itinéraire</span>
+              </a>
+              <a [routerLink]="['/voyages', v.id, 'edit']" class="btn-secondary btn-sm">
+                <i class="bi bi-pencil"></i>
+                <span>Modifier</span>
+              </a>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
+

@@ -1,0 +1,384 @@
+/* ==========================================================================
+   WanderBudget - Dashboard Component CSS
+   Tableau de Bord & Cockpit Financier de l'Espace Utilisateur
+   ========================================================================== */
+
+.dashboard-page-container {
+  padding-top: 2.5rem;
+  padding-bottom: 6rem;
+}
+
+/* --- Header Utilisateur --- */
+.dash-user-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dash-welcome-title {
+  font-size: 2.85rem;
+  color: var(--color-navy);
+  margin-top: 0.5rem;
+  margin-bottom: 0.25rem;
+  line-height: 1.15;
+}
+
+.dash-welcome-subtitle {
+  font-size: 0.95rem;
+  color: var(--color-muted);
+}
+
+.dash-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+/* --- 4 Cartes Statistiques / KPIs Éléguantes --- */
+.kpi-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+@media (max-width: 1024px) {
+  .kpi-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 576px) {
+  .kpi-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-stat-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 1.5rem 1.75rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kpi-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+
+.kpi-stat-card.kpi-negative {
+  border-color: #FCA5A5;
+  background-color: #FFF5F5;
+}
+
+.kpi-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+}
+
+.kpi-icon-pill {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.kpi-value {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--color-navy);
+  line-height: 1.1;
+  margin-bottom: 0.75rem;
+}
+
+.kpi-value small {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.kpi-footer-note {
+  font-size: 0.78rem;
+  color: var(--color-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+}
+
+/* --- Section Deux Colonnes : Analytics & Devises --- */
+.dashboard-analytics-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 2rem;
+  margin-bottom: 3.5rem;
+}
+
+@media (max-width: 992px) {
+  .dashboard-analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dash-panel-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 2rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.dash-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1.75rem;
+}
+
+.dash-panel-title {
+  font-size: 1.4rem;
+  color: var(--color-navy);
+  margin-bottom: 0.2rem;
+}
+
+.dash-panel-sub {
+  font-size: 0.82rem;
+  color: var(--color-muted);
+}
+
+/* Barres de Répartition Budgétaire */
+.budget-bars-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.dest-bar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.dest-bar-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.88rem;
+}
+
+.dest-bar-city {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.dest-bar-vals {
+  font-size: 0.82rem;
+  color: var(--color-muted);
+}
+
+.dest-bar-vals strong {
+  color: var(--color-terracotta);
+}
+
+.dest-bar-pct {
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.dest-progress-rail {
+  width: 100%;
+  height: 8px;
+  background-color: var(--color-cream);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.dest-progress-fill {
+  height: 100%;
+  background-color: var(--color-navy);
+  border-radius: var(--radius-pill);
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dest-progress-fill.fill-warning {
+  background-color: #F59E0B;
+}
+
+.dest-progress-fill.fill-danger {
+  background-color: #EF4444;
+}
+
+/* Quick Currency Widget */
+.quick-currency-widget {
+  display: flex;
+  flex-direction: column;
+}
+
+.quick-rates-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  margin-bottom: 0.85rem;
+}
+
+.quick-rate-box {
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.q-code {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.q-val {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--color-terracotta);
+}
+
+.quick-timestamp {
+  font-size: 0.72rem;
+  color: var(--color-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* --- Liste des Voyages Planifiés --- */
+.dash-trips-section {
+  margin-top: 1rem;
+}
+
+.trips-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.trip-row-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  grid-template-columns: 140px 1fr 220px;
+  gap: 1.75rem;
+  align-items: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.trip-row-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+
+@media (max-width: 860px) {
+  .trip-row-card {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}
+
+.trip-thumbnail-frame {
+  height: 100px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.trip-thumbnail-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.trip-details-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.trip-tags-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.trip-destination-title {
+  font-size: 1.45rem;
+  color: var(--color-navy);
+  margin: 0;
+}
+
+.trip-budget-progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.trip-progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--color-muted);
+}
+
+.trip-progress-labels strong {
+  color: var(--color-navy);
+}
+
+.trip-progress-track {
+  width: 100%;
+  height: 6px;
+  background-color: var(--color-cream);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.trip-progress-bar {
+  height: 100%;
+  background-color: var(--color-terracotta);
+  border-radius: var(--radius-pill);
+}
+
+.trip-actions-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  justify-content: center;
+}
+

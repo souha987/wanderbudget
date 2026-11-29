@@ -1,0 +1,590 @@
+/* ==========================================================================
+   WanderBudget - Navbar Component CSS
+   Header Adaptatif : Transparent sur Accueil, Fond Blanc Solide sur les autres pages
+   ========================================================================== */
+
+.navbar-header-globalvista {
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 0.5rem 0;
+  transition: all 0.25s ease;
+}
+
+/* 1. Variante Page d'Accueil : Flottante & Transparente sur le ciel */
+.nav-transparent-hero {
+  position: absolute;
+  background: transparent;
+}
+
+/* 2. Variante Pages Intérieures (Destinations, Services, etc.) : Fond Blanc Net & Contrasté */
+.nav-solid-light {
+  position: sticky;
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 2px 10px rgba(10, 25, 47, 0.04);
+}
+
+.nav-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 74px;
+  gap: 1.5rem;
+}
+
+/* --- Brandmark --- */
+.brand-link-official,
+.brand-identity-anchor {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.brand-link-official:hover,
+.brand-identity-anchor:hover {
+  transform: translateY(-1px);
+}
+
+.brand-emblem-svg-wrap,
+.brand-monogram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.brand-logo-img,
+.brand-monogram-img {
+  width: 42px !important;
+  height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.brand-link-official:hover .brand-logo-img,
+.brand-identity-anchor:hover .brand-monogram-img {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+.brand-title-wrap,
+.brand-text-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Typographie de marque sur Accueil */
+.nav-transparent-hero .brand-name {
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.nav-transparent-hero .brand-tagline {
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Typographie de marque sur Pages Intérieures */
+.nav-solid-light .brand-name {
+  color: var(--color-navy);
+}
+
+.nav-solid-light .brand-tagline {
+  color: var(--color-muted);
+}
+
+.brand-name {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.brand-name-light {
+  color: #0066FF;
+}
+
+.nav-transparent-hero .brand-name-light {
+  color: #38BDF8;
+}
+
+.brand-tagline {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* --- Navigation Links --- */
+.nav-links-desktop {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+@media (max-width: 992px) {
+  .nav-links-desktop {
+    display: none;
+  }
+}
+
+.nav-anchor {
+  position: relative;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem 0.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: all 0.2s ease;
+}
+
+/* Couleurs sur Accueil (Hero Bleu) */
+.nav-transparent-hero .nav-anchor {
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.nav-transparent-hero .nav-anchor:hover,
+.nav-transparent-hero .nav-anchor.active {
+  color: #ffffff;
+}
+
+.nav-transparent-hero .active-indicator-bar {
+  background-color: #ffffff;
+}
+
+/* Couleurs sur Pages Intérieures (Fond Blanc) */
+.nav-solid-light .nav-anchor {
+  color: var(--color-navy);
+}
+
+.nav-solid-light .nav-anchor:hover,
+.nav-solid-light .nav-anchor.active {
+  color: #0066FF;
+}
+
+.nav-solid-light .active-indicator-bar {
+  background-color: #0066FF;
+}
+
+/* Indicateur de page active */
+.active-indicator-bar {
+  width: 0;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  transition: width 0.25s ease;
+  margin-top: 4px;
+}
+
+.nav-anchor.active .active-indicator-bar {
+  width: 24px;
+}
+
+/* Bouton Devises TND dans la barre */
+.btn-nav-devises {
+  flex-direction: row;
+  gap: 0.45rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.nav-transparent-hero .btn-nav-devises {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.nav-transparent-hero .btn-nav-devises:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.nav-solid-light .btn-nav-devises {
+  background: #F0F7FF;
+  border: 1px solid #BAE6FD;
+  color: #0066FF;
+}
+
+.nav-solid-light .btn-nav-devises:hover {
+  background: #E0F2FE;
+}
+
+.dot-live-status {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #10B981;
+  display: inline-block;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+}
+
+/* --- Action Principale : Planifier un voyage --- */
+.nav-actions-desktop {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+@media (max-width: 992px) {
+  .nav-actions-desktop {
+    display: none;
+  }
+}
+
+.btn-plan-nav {
+  background-color: #0066FF;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 102, 255, 0.35);
+  padding: 0.75rem 1.5rem;
+  font-size: 0.9rem;
+}
+
+.btn-plan-nav:hover {
+  background-color: #0052CC;
+  transform: translateY(-1px);
+}
+
+/* Mobile Toggle */
+.btn-hamburger-mobile {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-btn);
+  background: rgba(0, 102, 255, 0.1);
+  border: 1px solid var(--color-border);
+  color: var(--color-navy);
+  font-size: 1.35rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-transparent-hero .btn-hamburger-mobile {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+@media (max-width: 992px) {
+  .btn-hamburger-mobile {
+    display: flex;
+  }
+}
+
+.mobile-nav-drawer {
+  position: fixed;
+  top: 74px;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mobile-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-navy);
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.mobile-nav-link i {
+  color: #0066FF;
+}
+
+.mobile-drawer-cta {
+  margin-top: 1rem;
+}
+
+/* Modale Devises */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(10, 25, 47, 0.75);
+  backdrop-filter: blur(6px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal-dialog-official {
+  background: #ffffff;
+  border-radius: var(--radius-modal);
+  box-shadow: var(--shadow-modal);
+  width: 100%;
+  max-width: 500px;
+  overflow: hidden;
+  animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.96) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1.75rem 2rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modal-heading {
+  font-size: 1.45rem;
+  color: var(--color-navy);
+  margin-top: 0.25rem;
+  margin-bottom: 0.2rem;
+}
+
+.modal-subheading {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.btn-close-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-light);
+  color: var(--color-navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.btn-close-circle:hover {
+  background: var(--color-navy);
+  color: #ffffff;
+}
+
+.modal-body-content {
+  padding: 1.75rem 2rem;
+}
+
+.input-with-button-row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.conversion-rates-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+  margin-top: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.rate-card-item {
+  background-color: #F8FAFC;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 1rem;
+  text-align: center;
+}
+
+.rate-flag-code {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-navy);
+  margin-bottom: 0.25rem;
+}
+
+.rate-value-computed {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #0066FF;
+}
+
+.modal-meta-timestamp {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.76rem;
+  color: var(--color-muted);
+  justify-content: center;
+}
+
+.modal-actions-footer {
+  padding: 1.25rem 2rem 1.75rem;
+  border-top: 1px solid var(--color-border);
+  background-color: #F8FAFC;
+}
+
+/* Styles du Convertisseur Enrichi */
+.converter-modal-inputs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.converter-modal-inputs-grid .form-group-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.converter-modal-inputs-grid .form-label-official {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.converter-modal-inputs-grid .form-input-official,
+.converter-modal-inputs-grid .form-select-official {
+  width: 100%;
+  height: 48px;
+  background-color: #ffffff;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-input);
+  padding: 0 1.15rem;
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+  color: var(--color-navy);
+  outline: none;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.converter-modal-inputs-grid .form-select-official {
+  padding-right: 2.5rem;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230A192F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.15rem center;
+  background-size: 16px;
+}
+
+.converter-modal-inputs-grid .form-input-official:focus,
+.converter-modal-inputs-grid .form-select-official:focus {
+  border-color: #0066FF;
+  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.15);
+}
+
+@media (max-width: 600px) {
+  .converter-modal-inputs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.conv-modal-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.modal-conversion-highlight-card {
+  background: linear-gradient(135deg, var(--color-navy) 0%, #1e3a5f 100%);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 4px 16px rgba(10, 25, 47, 0.15);
+}
+
+.mch-top-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 0.5rem;
+}
+
+.mch-badge {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 0.15rem 0.55rem;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.mch-result-value {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+
+.mch-symbol {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #38bdf8;
+  margin-left: 0.35rem;
+}
+
+.mch-rates-explanation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+}
+
+.mch-sep {
+  opacity: 0.5;
+}
+
+.rate-card-item {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.rate-card-item:hover {
+  border-color: #0066FF;
+  background-color: #ffffff;
+}
+
+.rate-card-item.active-rate {
+  border-color: #0066FF;
+  background-color: #EFF6FF;
+  box-shadow: 0 2px 8px rgba(0, 102, 255, 0.15);
+}

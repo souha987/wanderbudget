@@ -1,0 +1,518 @@
+<div class="form-page-container container">
+  <!-- Fil d'ariane & Bouton Retour -->
+  <div class="form-navigation-bar">
+    <a routerLink="/voyages" class="btn-ghost btn-back-link">
+      <i class="bi bi-arrow-left"></i>
+      <span>Retour aux destinations</span>
+    </a>
+  </div>
+
+  <div class="form-editorial-card">
+    <!-- En-tête du Formulaire -->
+    <div class="form-card-header">
+      <span class="badge-tag badge-tag-terracotta">CARNET DE VOYAGE INTERACTIF</span>
+      <h1 class="form-title-editorial font-serif">
+        @if (isEditMode()) {
+          Modifier l'itinéraire vers {{ destination }}
+        } @else {
+          Planifier un Nouveau Voyage
+        }
+      </h1>
+      <p class="form-subtext-editorial">
+        Sélectionnez votre destination mondiale, configurez vos dates et choisissez vos expériences pour un suivi budgétaire en direct en Dinars Tunisiens (TND).
+      </p>
+    </div>
+
+    <!-- Message d'erreur s'il y en a -->
+    @if (errorMessage()) {
+      <div class="form-alert-error">
+        <i class="bi bi-exclamation-circle-fill"></i>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <!-- Formulaire Officiel -->
+    <form (ngSubmit)="soumettreFormulaire()" class="form-official-body">
+
+      <!-- ========================================================================= -->
+      <!-- SECTION 1 : CHOIX DE LA DESTINATION DU VOYAGE (EXIGENCE 1)                -->
+      <!-- ========================================================================= -->
+      <div class="form-section-block">
+        <div class="section-title-with-badge">
+          <h3 class="form-section-heading font-serif">1. Destination du voyage</h3>
+          <div class="dest-mode-selector">
+            <button
+              type="button"
+              class="dest-mode-btn"
+              [class.active]="modeDestination() === 'liste'"
+              (click)="modeDestination.set('liste')"
+            >
+              <i class="bi bi-list-ul"></i>
+              <span>Choisir dans la liste (A-Z)</span>
+            </button>
+            <button
+              type="button"
+              class="dest-mode-btn"
+              [class.active]="modeDestination() === 'manuel'"
+              (click)="modeDestination.set('manuel')"
+            >
+              <i class="bi bi-pencil-square"></i>
+              <span>Saisie libre</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode 1 : Sélection dans la liste déroulante alphabétique (sans duplication) -->
+        @if (modeDestination() === 'liste') {
+          <div class="form-group-field">
+            <label class="form-label-official" for="destSelect">
+              Sélectionnez une destination mondiale <span class="required-star">*</span>
+            </label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-globe2 input-prefix-icon"></i>
+              <select
+                id="destSelect"
+                class="form-select-official with-icon"
+                [(ngModel)]="destinationSelectionnee"
+                name="destinationSelectionnee"
+                (ngModelChange)="onChangementDestinationListe($event)"
+              >
+                <option value="" disabled>-- Choisissez une destination parmi le catalogue mondial --</option>
+                @for (d of listeDestinations; track d.nom) {
+                  <option [value]="d.nom">{{ d.nom }} ({{ d.pays }})</option>
+                }
+              </select>
+            </div>
+            <span class="field-hint-text">
+              <i class="bi bi-check-circle-fill text-success"></i> {{ listeDestinations.length }} destinations internationales répertoriées par ordre alphabétique strict sans doublons.
+            </span>
+          </div>
+        }
+
+        <!-- Mode 2 : Saisie manuelle libre -->
+        @if (modeDestination() === 'manuel') {
+          <div class="form-group-field">
+            <label class="form-label-official" for="destInput">
+              Saisissez librement le nom de la ville ou région <span class="required-star">*</span>
+            </label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-geo-alt input-prefix-icon"></i>
+              <input
+                id="destInput"
+                type="text"
+                class="form-input-official with-icon"
+                [(ngModel)]="destination"
+                name="destination"
+                (ngModelChange)="onSaisieManuelleDestination()"
+                placeholder="Ex: Santorin, Séville, Istanbul, Kyoto, New York, Tunis..."
+                required
+              />
+            </div>
+            <span class="field-hint-text">Saisie libre : les coordonnées satellites et les activités locales seront adaptées automatiquement.</span>
+          </div>
+        }
+
+        <!-- Si le mode liste est actif, rappel de la destination sélectionnée -->
+        @if (modeDestination() === 'liste' && destination) {
+          <div class="selected-dest-pill-preview">
+            <i class="bi bi-geo-alt-fill text-terracotta"></i>
+            <span>Destination validée : <strong>{{ destination }}</strong></span>
+          </div>
+        }
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- SECTION 2 : CALENDRIER & VOYAGEURS                                        -->
+      <!-- ========================================================================= -->
+      <div class="form-section-block">
+        <h3 class="form-section-heading font-serif">2. Calendrier & Voyageurs</h3>
+        <div class="form-grid-two-cols">
+          <!-- Date Départ -->
+          <div class="form-group-field">
+            <label class="form-label-official" for="departInput">
+              Date de départ <span class="required-star">*</span>
+            </label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-calendar-event input-prefix-icon"></i>
+              <input
+                id="departInput"
+                type="date"
+                class="form-input-official with-icon"
+                [(ngModel)]="dateDepartInput"
+                (ngModelChange)="planifierEstimationOrchestrateur()"
+                name="dateDepart"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Date Retour -->
+          <div class="form-group-field">
+            <label class="form-label-official" for="retourInput">
+              Date de retour <span class="required-star">*</span>
+            </label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-calendar-check input-prefix-icon"></i>
+              <input
+                id="retourInput"
+                type="date"
+                class="form-input-official with-icon"
+                [(ngModel)]="dateRetourInput"
+                (ngModelChange)="planifierEstimationOrchestrateur()"
+                name="dateRetour"
+                required
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Nombre de Voyageurs -->
+        <div class="form-group-field">
+          <label class="form-label-official" for="travelersInput">
+            Nombre de voyageurs <span class="required-star">*</span>
+          </label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-people input-prefix-icon"></i>
+            <input
+              id="travelersInput"
+              type="number"
+              class="form-input-official with-icon"
+              [(ngModel)]="nbVoyageurs"
+              (ngModelChange)="onChangementNbVoyageurs()"
+              name="nbVoyageurs"
+              min="1"
+              max="50"
+              required
+            />
+          </div>
+          <span class="field-hint-text">Ce nombre s'appliquera par défaut au calcul des activités sélectionnées ci-dessous.</span>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- SECTION 3 : BUDGET PRÉVISIONNEL (SANS AUCUNE COORDONNÉE GPS - EXIGENCE 2)  -->
+      <!-- ========================================================================= -->
+      <div class="form-section-block">
+        <h3 class="form-section-heading font-serif">3. Enveloppe Budgétaire Allouée</h3>
+
+        <div class="form-group-field">
+          <label class="form-label-official" for="budgetInput">
+            Budget Global Disponible (Dinars Tunisiens - TND) <span class="required-star">*</span>
+          </label>
+          <div class="input-icon-wrap">
+            <span class="input-currency-badge">TND</span>
+            <input
+              id="budgetInput"
+              type="number"
+              class="form-input-official with-currency"
+              [(ngModel)]="budgetTND"
+              (ngModelChange)="planifierEstimationOrchestrateur()"
+              name="budgetTND"
+              min="100"
+              step="50"
+              required
+            />
+          </div>
+          <span class="field-hint-text">
+            Soit environ <strong>{{ (budgetTND / (nbVoyageurs || 1)) | number:'1.0-0' }} TND</strong> alloués par personne.
+          </span>
+        </div>
+
+        <!-- Style de séjour & Estimation par l'Orchestrateur SOA -->
+        <div class="form-group-field" style="margin-top: 1rem;">
+          <label class="form-label-official" for="styleSelect">
+            Style de séjour (Orchestrateur SmartTravelPlanner)
+          </label>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+            <select
+              id="styleSelect"
+              class="form-select-official"
+              style="flex: 1; min-width: 220px;"
+              [(ngModel)]="styleVoyage"
+              name="styleVoyage"
+              (ngModelChange)="calculerEstimationOrchestrateur()"
+            >
+              <option value="ECO">Économique (Hostel, street food)</option>
+              <option value="STANDARD">Standard (Hôtel 3*, bistrots)</option>
+              <option value="CONFORT">Confort / Luxe (4-5*, gastronomie)</option>
+            </select>
+            <button
+              type="button"
+              class="btn-outline"
+              (click)="calculerEstimationOrchestrateur()"
+              [disabled]="isLoadingEstimation()"
+            >
+              <i class="bi bi-lightning-charge-fill"></i>
+              <span>{{ isLoadingEstimation() ? 'Analyse...' : 'Analyser avec l\'Orchestrateur' }}</span>
+            </button>
+          </div>
+        </div>
+
+        @if (estimationOrchestrateur()) {
+          <div class="live-balance-summary-card" style="margin-top: 1rem; border-left: 4px solid #0066FF; background: #F8FAFC;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+              <strong style="color: #0A192F;"><i class="bi bi-stars text-primary"></i> Estimation Orchestrateur SOA ({{ estimationOrchestrateur()?.styleVoyage }})</strong>
+              <span class="badge-tag badge-tag-navy">{{ estimationOrchestrateur()?.statutBudgetaire }}</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem;">
+              <div>
+                <div style="font-size: 0.78rem; color: #64748B;">Budget Recommandé</div>
+                <strong style="color: #0066FF;">{{ estimationOrchestrateur()?.budgetEstimeTotalTND | number:'1.0-0' }} TND</strong>
+              </div>
+              <div>
+                <div style="font-size: 0.78rem; color: #64748B;">Hébergement (45%)</div>
+                <strong>{{ estimationOrchestrateur()?.ventilation?.hebergementTND | number:'1.0-0' }} TND</strong>
+              </div>
+              <div>
+                <div style="font-size: 0.78rem; color: #64748B;">Restauration (28%)</div>
+                <strong>{{ estimationOrchestrateur()?.ventilation?.restaurationTND | number:'1.0-0' }} TND</strong>
+              </div>
+              <div>
+                <div style="font-size: 0.78rem; color: #64748B;">Transport & Visites</div>
+                <strong>{{ ((estimationOrchestrateur()?.ventilation?.transportTND || 0) + (estimationOrchestrateur()?.ventilation?.loisirsEtVisitesTND || 0)) | number:'1.0-0' }} TND</strong>
+              </div>
+            </div>
+            <p style="margin: 0 0 0.35rem 0; font-size: 0.88rem; color: #1E293B;">
+              <i class="bi bi-chat-square-quote text-primary"></i> {{ estimationOrchestrateur()?.avisFinancier }}
+            </p>
+            <p style="margin: 0; font-size: 0.82rem; color: #475569;">
+              <i class="bi bi-cloud-sun text-warning"></i> {{ estimationOrchestrateur()?.conditionMeteoResume }}
+            </p>
+          </div>
+        }
+
+        <!-- Cockpit de calcul du solde restant en direct (Exigence 4) -->
+        <div class="live-balance-summary-card" [class.balance-ok]="alerteCode() === 'VERT'"
+                                              [class.balance-warn]="alerteCode() === 'ORANGE'"
+                                              [class.balance-danger]="alerteCode() === 'ROUGE'">
+          <div class="balance-card-grid">
+            <div class="balance-metric">
+              <span class="b-lbl">Budget Alloué</span>
+              <span class="b-val">{{ budgetTND | number:'1.0-0' }} TND</span>
+            </div>
+            <div class="balance-metric">
+              <span class="b-lbl">Coût Total Activités</span>
+              <span class="b-val text-terracotta">{{ totalActivitesSelectionnees() | number:'1.0-0' }} TND</span>
+            </div>
+            <div class="balance-metric highlight">
+              <span class="b-lbl">Solde Restant Estimé</span>
+              <span class="b-val" [class.text-error]="soldeRestant() < 0" [class.text-success]="soldeRestant() >= 0">
+                {{ soldeRestant() | number:'1.0-0' }} TND
+              </span>
+            </div>
+          </div>
+
+          <!-- Jauge interactive -->
+          <div class="balance-progress-track">
+            <div class="balance-progress-bar"
+                 [style.width.%]="pourcentageBudgetConsomme()"
+                 [class.bar-green]="alerteCode() === 'VERT'"
+                 [class.bar-orange]="alerteCode() === 'ORANGE'"
+                 [class.bar-red]="alerteCode() === 'ROUGE'">
+            </div>
+          </div>
+
+          <div class="balance-card-footer">
+            <span>{{ pourcentageBudgetConsomme() }}% du budget engagé</span>
+            @if (soldeRestant() < 0) {
+              <span class="alert-overrun-text">
+                <i class="bi bi-exclamation-triangle-fill"></i> Dépassement budgétaire de {{ -soldeRestant() | number:'1.0-0' }} TND
+              </span>
+            } @else {
+              <span class="alert-ok-text">
+                <i class="bi bi-shield-check"></i> Enveloppe budgétaire respectée
+              </span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- SECTION 4 : ACTIVITÉS & EXPÉRIENCES DISPONIBLES (EXIGENCES 3 & 4)        -->
+      <!-- ========================================================================= -->
+      <div class="form-section-block">
+        <div class="activities-header-row">
+          <div>
+            <h3 class="form-section-heading font-serif">4. Activités & Expériences à {{ destination || 'votre destination' }}</h3>
+            <p class="activities-subdesc">
+              Sélectionnez les activités auxquelles vous souhaitez participer. Le coût total et le solde restant se recalculent instantanément selon le nombre de participants.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="btn-secondary btn-sm"
+            (click)="afficherFormAjoutPerso.set(!afficherFormAjoutPerso())"
+          >
+            <i class="bi bi-plus-circle"></i>
+            <span>{{ afficherFormAjoutPerso() ? 'Fermer' : 'Ajouter une activité sur-mesure' }}</span>
+          </button>
+        </div>
+
+        <!-- Formulaire d'ajout d'activité sur-mesure -->
+        @if (afficherFormAjoutPerso()) {
+          <div class="custom-activity-add-box">
+            <h4 class="custom-act-title font-serif">Ajouter une expérience personnalisée</h4>
+            <div class="custom-act-grid">
+              <div class="form-group-field">
+                <label class="form-label-official text-xs">Nom de l'activité *</label>
+                <input type="text" class="form-input-official" [(ngModel)]="nouvelleActiviteTitre" name="nouvTitre" placeholder="Ex: Dégustation chez l'habitant" />
+              </div>
+              <div class="form-group-field">
+                <label class="form-label-official text-xs">Catégorie *</label>
+                <select class="form-select-official" [(ngModel)]="nouvelleActiviteCategorie" name="nouvCat">
+                  @for (cat of categories; track cat.code) {
+                    @if (cat.code !== 'ALL') {
+                      <option [value]="cat.code">{{ cat.nom }}</option>
+                    }
+                  }
+                </select>
+              </div>
+              <div class="form-group-field">
+                <label class="form-label-official text-xs">Lieu précis</label>
+                <input type="text" class="form-input-official" [(ngModel)]="nouvelleActiviteLieu" name="nouvLieu" placeholder="Ex: Place Centrale" />
+              </div>
+              <div class="form-group-field">
+                <label class="form-label-official text-xs">Quartier</label>
+                <input type="text" class="form-input-official" [(ngModel)]="nouvelleActiviteQuartier" name="nouvQuartier" placeholder="Ex: Quartier Historique" />
+              </div>
+              <div class="form-group-field">
+                <label class="form-label-official text-xs">Prix par pers. (TND) *</label>
+                <input type="number" class="form-input-official" [(ngModel)]="nouvelleActivitePrix" name="nouvPrix" min="0" step="5" />
+              </div>
+              <div class="form-group-field">
+                <label class="form-label-official text-xs">Participants</label>
+                <input type="number" class="form-input-official" [(ngModel)]="nouvelleActiviteNbPart" name="nouvPart" min="1" />
+              </div>
+            </div>
+            <div class="custom-act-actions">
+              <button type="button" class="btn-primary btn-sm" (click)="ajouterActivitePersonnalisee()">
+                <i class="bi bi-check-lg"></i>
+                <span>Ajouter à la sélection</span>
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- Filtres par Catégories d'activités réelles de la ville -->
+        <div class="activity-category-filter-bar">
+          <div class="cat-filter-label">
+            <i class="bi bi-funnel-fill text-primary"></i>
+            <span>Catégories :</span>
+          </div>
+          <div class="cat-pills-row">
+            @for (cat of categories; track cat.code) {
+              <button
+                type="button"
+                class="cat-pill-tab"
+                [class.active]="selectedCategorie() === cat.code"
+                (click)="selectionnerCategorie(cat.code)"
+              >
+                <i [class]="'bi ' + cat.icone"></i>
+                <span class="cat-pill-name">{{ cat.nom }}</span>
+                <span class="cat-pill-badge-count">{{ nombreParCategorie()[cat.code] || 0 }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Liste des Activités Filtrées pour la Destination -->
+        <div class="activities-interactive-list">
+          @for (act of activitesFiltrees(); track act.titre) {
+            <div class="activity-interactive-card" [class.selected]="act.selectionne">
+              <!-- Checkbox de sélection -->
+              <div class="activity-checkbox-cell">
+                <input
+                  type="checkbox"
+                  class="custom-activity-check"
+                  [id]="'check-' + act.titre"
+                  [checked]="act.selectionne"
+                  (change)="toggleActiviteSelection(act)"
+                />
+              </div>
+
+              <!-- Informations de l'activité : Nom, Catégorie, Lieu, Quartier -->
+              <div class="activity-info-cell" (click)="toggleActiviteSelection(act)">
+                <div class="act-name-row">
+                  <h4 class="act-title">{{ act.titre }}</h4>
+                  <span class="badge-tag cat-badge-pill" [ngClass]="getCategorieBadge(act.categorie).cssClass">
+                    <i [class]="'bi ' + getCategorieBadge(act.categorie).icone"></i>
+                    {{ getCategorieBadge(act.categorie).nom }}
+                  </span>
+                  @if (act.quartier) {
+                    <span class="badge-tag badge-tag-cream act-neighborhood-tag">
+                      <i class="bi bi-geo"></i> {{ act.quartier }}
+                    </span>
+                  }
+                </div>
+                <div class="act-place-row">
+                  <i class="bi bi-geo-alt-fill text-muted"></i>
+                  <span>{{ act.lieu }}</span>
+                </div>
+              </div>
+
+              <!-- Coût unitaire affiché en TND -->
+              <div class="activity-unit-price-cell">
+                <span class="u-lbl">Prix unitaire</span>
+                <span class="u-val">{{ act.prixUnitaireTND | number:'1.0-0' }} <small>TND</small></span>
+                <span class="u-sub">par personne</span>
+              </div>
+
+              <!-- Champ de saisie du nombre de participants (Exigence 4) -->
+              <div class="activity-participants-cell">
+                <span class="p-lbl">Participants</span>
+                <div class="stepper-widget">
+                  <button type="button" class="btn-step" (click)="ajusterParticipantsActivite(act, -1)" [disabled]="!act.selectionne || (act.nbParticipants || 1) <= 1">-</button>
+                  <input
+                    type="number"
+                    class="step-input"
+                    [(ngModel)]="act.nbParticipants"
+                    [name]="'part_' + act.titre"
+                    [disabled]="!act.selectionne"
+                    min="1"
+                    max="50"
+                  />
+                  <button type="button" class="btn-step" (click)="ajusterParticipantsActivite(act, 1)" [disabled]="!act.selectionne">+</button>
+                </div>
+              </div>
+
+              <!-- Coût Total Calculé Automatiquement (Exigence 4) -->
+              <div class="activity-total-cell">
+                <span class="t-lbl">Coût Total</span>
+                <span class="t-val font-serif" [class.text-muted]="!act.selectionne">
+                  {{ ((act.prixUnitaireTND || 0) * (act.nbParticipants || 1)) | number:'1.0-0' }} <small>TND</small>
+                </span>
+                @if (act.selectionne) {
+                  <span class="badge-included"><i class="bi bi-check2"></i> Inclus</span>
+                } @else {
+                  <span class="badge-excluded">Non retenu</span>
+                }
+              </div>
+            </div>
+          } @empty {
+            <div class="empty-activities-placeholder">
+              <i class="bi bi-compass"></i>
+              <p>Renseignez une destination pour afficher les activités et expériences disponibles.</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Actions de Validation & Soumission -->
+      <div class="form-submit-actions-row">
+        <a routerLink="/voyages" class="btn-secondary">
+          Annuler
+        </a>
+        <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
+          @if (isSubmitting()) {
+            <div class="spinner-official"></div>
+            <span>Enregistrement du voyage...</span>
+          } @else {
+            <i class="bi bi-check2-circle"></i>
+            <span>{{ isEditMode() ? 'Mettre à jour le voyage' : 'Enregistrer mon voyage & activités' }}</span>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

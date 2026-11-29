@@ -1,0 +1,166 @@
+<div class="destinations-page container">
+  <!-- En-tête Éditorial -->
+  <header class="destinations-header-block">
+    <div class="header-breadcrumbs">
+      <a routerLink="/" class="breadcrumb-link"><i class="bi bi-house"></i> Accueil</a>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-current">Catalogue des Destinations</span>
+    </div>
+
+    <div class="header-main-row">
+      <div>
+        <span class="badge-tag badge-tag-terracotta">EXPLORATION MONDIALE</span>
+        <h1 class="page-title font-serif">Toutes les Destinations</h1>
+        <p class="page-subtitle">
+          Explorez nos 9 escales emblématiques connectées aux prévisions météorologiques satellites et aux taux de conversion en direct.
+        </p>
+      </div>
+
+      <a routerLink="/voyages/nouveau" class="btn-primary btn-header-cta">
+        <i class="bi bi-plus-lg"></i>
+        <span>Planifier un Voyage</span>
+      </a>
+    </div>
+
+    <!-- Barre d'outils de Recherche & Filtres -->
+    <div class="toolbar-search-filter-card">
+      <div class="search-input-wrapper">
+        <i class="bi bi-search search-icon"></i>
+        <input
+          type="text"
+          class="form-input-official with-icon"
+          placeholder="Rechercher par ville ou pays (ex: Kyoto, Japon, France...)"
+          [(ngModel)]="searchQuery"
+        />
+        @if (searchQuery()) {
+          <button (click)="searchQuery.set('')" class="btn-clear-search">
+            <i class="bi bi-x-circle"></i>
+          </button>
+        }
+      </div>
+
+      <div class="filters-pills-row">
+        <button
+          class="cat-filter-btn"
+          [class.active]="selectedFilter() === 'all'"
+          (click)="selectedFilter.set('all')"
+        >
+          Toutes ({{ voyages().length }})
+        </button>
+        <button
+          class="cat-filter-btn"
+          [class.active]="selectedFilter() === 'asia'"
+          (click)="selectedFilter.set('asia')"
+        >
+          Asie &amp; Japon
+        </button>
+        <button
+          class="cat-filter-btn"
+          [class.active]="selectedFilter() === 'europe'"
+          (click)="selectedFilter.set('europe')"
+        >
+          Europe &amp; Méditerranée
+        </button>
+        <button
+          class="cat-filter-btn"
+          [class.active]="selectedFilter() === 'america'"
+          (click)="selectedFilter.set('america')"
+        >
+          Amériques
+        </button>
+        <button
+          class="cat-filter-btn"
+          [class.active]="selectedFilter() === 'budget'"
+          (click)="selectedFilter.set('budget')"
+        >
+          Petits Budgets (&le; 3500 TND)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- États de Chargement & Erreur -->
+  @if (isLoading()) {
+    <div class="state-feedback-card">
+      <div class="spinner-official"></div>
+      <p>Chargement des escales de voyage...</p>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="state-feedback-card error-card">
+      <i class="bi bi-exclamation-triangle"></i>
+      <span>{{ errorMessage() }}</span>
+      <button (click)="chargerVoyages()" class="btn-secondary btn-sm">Réessayer</button>
+    </div>
+  }
+
+  <!-- Grille des Destinations -->
+  @if (!isLoading() && !errorMessage()) {
+    @if (filteredVoyages().length === 0) {
+      <div class="state-feedback-card empty-card">
+        <i class="bi bi-compass"></i>
+        <h3 class="font-serif">Aucune destination ne correspond à vos filtres</h3>
+        <p>Réinitialisez vos critères ou créez une nouvelle destination sur-mesure.</p>
+        <button (click)="searchQuery.set(''); selectedFilter.set('all')" class="btn-secondary">
+          Réinitialiser les filtres
+        </button>
+      </div>
+    } @else {
+      <div class="destinations-grid">
+        @for (v of filteredVoyages(); track v.id) {
+          <div class="destination-card-official" [routerLink]="['/voyages', v.id]">
+            <div class="card-visual-frame">
+              <img [src]="getPhoto(v.destination)" [alt]="v.destination" loading="lazy" class="card-destination-photo" />
+              <div class="card-scrim-bottom"></div>
+
+              <button
+                type="button"
+                class="btn-favorite-pill"
+                [class.active]="favorites()[v.id!]"
+                (click)="toggleFavorite(v.id, $event)"
+                title="Favori"
+              >
+                <i [class]="favorites()[v.id!] ? 'bi bi-heart-fill' : 'bi bi-heart'"></i>
+              </button>
+
+              <div class="badge-weather-card">
+                <i [class]="'bi ' + getWeather(v.destination).icon"></i>
+                <span>{{ getWeather(v.destination).temp }}</span>
+              </div>
+
+              <div class="badge-duration-card">
+                <i class="bi bi-calendar3"></i>
+                <span>{{ calculerDuree(v.dateDepart, v.dateRetour) }} jours</span>
+              </div>
+            </div>
+
+            <div class="card-text-body">
+              <div class="card-header-metadata">
+                <span class="card-country-label">{{ getCountry(v.destination) }}</span>
+                <span class="card-travelers-count"><i class="bi bi-people"></i> {{ v.nbVoyageurs }} pers.</span>
+              </div>
+
+              <h3 class="card-city-title font-serif">{{ v.destination }}</h3>
+
+              <div class="card-footer-pricing">
+                <div class="pricing-stack">
+                  <span class="pricing-tnd">{{ v.budgetTND | number:'1.0-0' }} <small>TND</small></span>
+                  @if (v.id && convertedEur()[v.id]) {
+                    <span class="pricing-eur">&approx; {{ convertedEur()[v.id] | number:'1.0-0' }} €</span>
+                  }
+                </div>
+
+                <a [routerLink]="['/voyages', v.id]" class="btn-card-details" (click)="$event.stopPropagation()">
+                  <span>Détails &amp; Itinéraire</span>
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>
+

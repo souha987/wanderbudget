@@ -1,0 +1,139 @@
+<div class="auth-page-wrapper">
+  <div class="auth-card-container">
+    <!-- Brand Logo -->
+    <div class="auth-header-brand">
+      <a routerLink="/" class="auth-brand-link">
+        <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="30" fill="#F8F5EF" stroke="#E8E2D8" stroke-width="2" />
+          <circle cx="32" cy="32" r="24" stroke="#172B3A" stroke-width="1.5" stroke-dasharray="2 3" opacity="0.3" />
+          <path d="M32 10C21.5 10 13 18.5 13 29C13 41.5 32 54 32 54C32 54 51 41.5 51 29C51 18.5 42.5 10 32 10Z" 
+                stroke="#172B3A" stroke-width="2.5" stroke-linejoin="round" fill="#FFFFFF" />
+          <polygon points="32,16 32,32 24,32" fill="#E4775C" />
+          <polygon points="32,16 40,32 32,32" fill="#D3654B" />
+          <polygon points="32,46 32,32 40,32" fill="#172B3A" />
+          <polygon points="32,46 24,32 32,32" fill="#243E54" />
+          <circle cx="32" cy="32" r="4" fill="#FFFFFF" stroke="#172B3A" stroke-width="2" />
+          <circle cx="32" cy="32" r="1.5" fill="#E4775C" />
+        </svg>
+        <span class="auth-brand-text font-serif">Wander<span class="text-terracotta">Budget</span></span>
+      </a>
+      <p class="auth-tagline">Votre espace personnel de voyage et de budget</p>
+    </div>
+
+    <!-- Toggle Tabs (Connexion / Inscription) -->
+    <div class="auth-tabs-row">
+      <button
+        class="auth-tab-btn"
+        [class.active]="!isRegisterMode()"
+        (click)="toggleMode(false)"
+      >
+        Connexion
+      </button>
+      <button
+        class="auth-tab-btn"
+        [class.active]="isRegisterMode()"
+        (click)="toggleMode(true)"
+      >
+        Créer un compte
+      </button>
+    </div>
+
+    <!-- Message d'erreur -->
+    @if (errorMessage()) {
+      <div class="form-alert-error">
+        <i class="bi bi-exclamation-circle-fill"></i>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <!-- Formulaire d'authentification -->
+    <form (ngSubmit)="soumettre()" class="auth-form-body">
+      @if (isRegisterMode()) {
+        <div class="form-grid-two-cols">
+          <div class="form-group-field">
+            <label class="form-label-official" for="prenom">Prénom *</label>
+            <input
+              id="prenom"
+              type="text"
+              class="form-input-official"
+              [(ngModel)]="prenom"
+              name="prenom"
+              required
+            />
+          </div>
+          <div class="form-group-field">
+            <label class="form-label-official" for="nom">Nom *</label>
+            <input
+              id="nom"
+              type="text"
+              class="form-input-official"
+              [(ngModel)]="nom"
+              name="nom"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group-field">
+          <label class="form-label-official" for="villeDepart">Hub / Aéroport de départ par défaut</label>
+          <input
+            id="villeDepart"
+            type="text"
+            class="form-input-official"
+            [(ngModel)]="villeDepart"
+            name="villeDepart"
+            placeholder="Ex: Tunis-Carthage (TUN)"
+          />
+        </div>
+      }
+
+      <div class="form-group-field">
+        <label class="form-label-official" for="email">Adresse Email *</label>
+        <div class="input-icon-wrap">
+          <i class="bi bi-envelope input-prefix-icon"></i>
+          <input
+            id="email"
+            type="email"
+            class="form-input-official with-icon"
+            [(ngModel)]="email"
+            name="email"
+            required
+            placeholder="nom@domaine.com"
+          />
+        </div>
+      </div>
+
+      <div class="form-group-field">
+        <label class="form-label-official" for="password">Mot de passe *</label>
+        <div class="input-icon-wrap">
+          <i class="bi bi-lock input-prefix-icon"></i>
+          <input
+            id="password"
+            type="password"
+            class="form-input-official with-icon"
+            [(ngModel)]="motDePasse"
+            name="password"
+            required
+          />
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary w-100 btn-submit-auth" [disabled]="isLoading()">
+        @if (isLoading()) {
+          <div class="spinner-official"></div>
+          <span>Traitement...</span>
+        } @else {
+          <i class="bi bi-arrow-right-circle"></i>
+          <span>{{ isRegisterMode() ? 'Finaliser mon Inscription' : 'Accéder à mon Tableau de Bord' }}</span>
+        }
+      </button>
+
+      <div class="auth-bottom-links">
+        <a routerLink="/" class="btn-ghost btn-sm">
+          <i class="bi bi-arrow-left"></i> Retour à l'accueil
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+

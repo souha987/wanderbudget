@@ -1,0 +1,124 @@
+<div class="profile-page-container container">
+  <!-- En-tête -->
+  <header class="profile-header-row">
+    <div>
+      <span class="badge-tag badge-tag-terracotta">COMPTE VOYAGEUR</span>
+      <h1 class="page-title font-serif">Profil &amp; Paramètres</h1>
+      <p class="page-subtitle">Gérez vos préférences de voyage, votre hub de départ et votre devise de référence.</p>
+    </div>
+    <a routerLink="/dashboard" class="btn-secondary">
+      <i class="bi bi-speedometer2"></i>
+      <span>Tableau de Bord</span>
+    </a>
+  </header>
+
+  @if (sauvegardeSucces()) {
+    <div class="form-alert-success">
+      <i class="bi bi-check-circle-fill"></i>
+      <span>Vos préférences ont été enregistrées avec succès.</span>
+    </div>
+  }
+
+  <div class="profile-layout-grid">
+    <!-- Colonne 1 : Carte Avatar & Identité -->
+    <div class="profile-side-card">
+      <div class="profile-avatar-large-wrap">
+        <img [src]="authService.currentUser().avatarUrl" alt="Avatar" class="profile-avatar-large" />
+      </div>
+      <h2 class="profile-user-name font-serif">
+        {{ authService.currentUser().prenom }} {{ authService.currentUser().nom }}
+      </h2>
+      <span class="profile-user-email">{{ authService.currentUser().email }}</span>
+      <span class="profile-badge-role">Voyageur Privilégié &bull; WanderBudget</span>
+
+      <div class="profile-side-meta-list">
+        <div class="meta-row">
+          <span>Aéroport de départ :</span>
+          <strong>{{ authService.currentUser().villeDepart }}</strong>
+        </div>
+        <div class="meta-row">
+          <span>Devise par défaut :</span>
+          <strong>{{ authService.currentUser().devisePreferee }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Colonne 2 : Formulaire de Paramètres -->
+    <div class="profile-main-form-card">
+      <h3 class="form-section-title font-serif">Informations Personnelles</h3>
+
+      <div class="form-grid-two-cols">
+        <div class="form-group-field">
+          <label class="form-label-official" for="profPrenom">Prénom</label>
+          <input
+            id="profPrenom"
+            type="text"
+            class="form-input-official"
+            [ngModel]="prenom()"
+            (ngModelChange)="prenom.set($event)"
+          />
+        </div>
+
+        <div class="form-group-field">
+          <label class="form-label-official" for="profNom">Nom</label>
+          <input
+            id="profNom"
+            type="text"
+            class="form-input-official"
+            [ngModel]="nom()"
+            (ngModelChange)="nom.set($event)"
+          />
+        </div>
+      </div>
+
+      <div class="form-group-field">
+        <label class="form-label-official" for="profEmail">Adresse Email</label>
+        <input
+          id="profEmail"
+          type="email"
+          class="form-input-official"
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+        />
+      </div>
+
+      <h3 class="form-section-title font-serif" style="margin-top: 2rem;">Préférences de Voyage &amp; Devises</h3>
+
+      <div class="form-grid-two-cols">
+        <div class="form-group-field">
+          <label class="form-label-official" for="profHub">Hub / Aéroport de Départ</label>
+          <input
+            id="profHub"
+            type="text"
+            class="form-input-official"
+            [ngModel]="villeDepart()"
+            (ngModelChange)="villeDepart.set($event)"
+            placeholder="Ex: Tunis-Carthage (TUN)"
+          />
+        </div>
+
+        <div class="form-group-field">
+          <label class="form-label-official" for="profDevise">Devise de Calcul</label>
+          <select
+            id="profDevise"
+            class="form-input-official"
+            [ngModel]="devisePreferee()"
+            (ngModelChange)="devisePreferee.set($event)"
+          >
+            <option value="TND">Dinar Tunisien (TND)</option>
+            <option value="EUR">Euro (EUR)</option>
+            <option value="USD">Dollar US (USD)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="profile-submit-row">
+        <button (click)="enregistrer()" class="btn-primary">
+          <i class="bi bi-check-lg"></i>
+          <span>Enregistrer les Modifications</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+

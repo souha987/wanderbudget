@@ -1,0 +1,793 @@
+<div class="detail-page-wrapper container">
+  <!-- Barre Supérieure de Navigation & Actions -->
+  <div class="detail-header-nav-row">
+    <a routerLink="/voyages" class="btn-ghost btn-back-home">
+      <i class="bi bi-arrow-left"></i>
+      <span>Toutes les destinations</span>
+    </a>
+
+    <div class="detail-top-actions">
+      @if (voyage()) {
+        <a [routerLink]="['/voyages', voyage()?.id, 'edit']" class="btn-secondary">
+          <i class="bi bi-pencil"></i>
+          <span>Modifier le séjour</span>
+        </a>
+        <button (click)="supprimerVoyage()" class="btn-destructive">
+          <i class="bi bi-trash3"></i>
+          <span>Supprimer</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- État de chargement initial -->
+  @if (isLoadingVoyage()) {
+    <div class="detail-loading-state">
+      <div class="spinner-official"></div>
+      <p>Chargement du dossier de voyage...</p>
+    </div>
+  }
+
+  <!-- État d'erreur -->
+  @if (errorMessage()) {
+    <div class="form-alert-error">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  @if (voyage()) {
+    <!-- Bannière Panoramique de Destination -->
+    <div class="destination-hero-card">
+      <div class="hero-cover-frame">
+        @if (wikiInfo()?.imageUrl) {
+          <img [src]="wikiInfo()?.imageUrl" [alt]="voyage()?.destination" class="hero-cover-img" />
+        } @else {
+          <div class="hero-cover-placeholder"></div>
+        }
+        <div class="hero-cover-gradient"></div>
+
+        <div class="hero-cover-details">
+          <div class="hero-badges-row">
+            <span class="badge-tag badge-tag-cream">
+              <i class="bi bi-airplane"></i> Vol au départ de Tunis (TUN)
+            </span>
+            <span class="badge-tag badge-tag-cream">
+              <i class="bi bi-calendar3"></i> {{ voyage()?.dateDepart }} &mdash; {{ voyage()?.dateRetour }}
+            </span>
+            <span class="badge-tag badge-tag-cream">
+              <i class="bi bi-people"></i> {{ voyage()?.nbVoyageurs }} Voyageur(s)
+            </span>
+          </div>
+
+          <h1 class="hero-city-title font-serif">{{ voyage()?.destination }}</h1>
+
+          @if (wikiInfo()?.description) {
+            <p class="hero-city-subtitle">{{ wikiInfo()?.description }}</p>
+          }
+        </div>
+      </div>
+
+      <!-- Dossier Culturel Wikipedia FR -->
+      @if (wikiInfo()?.extrait) {
+        <div class="wiki-guide-banner">
+          <div class="wiki-emblem-box">
+            <i class="bi bi-wikipedia"></i>
+          </div>
+          <div class="wiki-text-wrap">
+            <span class="wiki-lead-kicker">
+              <i class="bi bi-patch-check-fill text-terracotta"></i> Présentation Culturelle & Patrimoine &bull; Wikipedia
+            </span>
+            <p class="wiki-extract-paragraph">{{ wikiInfo()?.extrait }}</p>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Grille 2 Colonnes : Cockpit Financier / Météo | Itinéraire Journalier -->
+    <div class="detail-two-columns-layout">
+      <!-- Colonne Gauche : Finances & Météo -->
+      <div class="detail-sidebar-column">
+        <!-- 1. Cockpit Financier -->
+        <div class="detail-panel-box">
+          <div class="panel-header-row">
+            <div class="panel-icon-circle">
+              <i class="bi bi-wallet2 text-terracotta"></i>
+            </div>
+            <div>
+              <h3 class="panel-box-title font-serif">Cockpit Financier</h3>
+              <span class="panel-subcaption">Suivi des dépenses en Dinars Tunisiens (TND)</span>
+            </div>
+          </div>
+
+          <!-- Métriques Tripartites -->
+          <div class="financial-metrics-row">
+            <div class="metric-block-item">
+              <span class="metric-lbl">Budget Alloué</span>
+              <span class="metric-val text-navy">
+                {{ voyage()?.budgetTND | number:'1.0-0' }} <small>TND</small>
+              </span>
+            </div>
+
+            <div class="metric-block-item">
+              <span class="metric-lbl">Activités Prévues</span>
+              <span class="metric-val text-terracotta">
+                {{ totalDepenseActivites() | number:'1.0-0' }} <small>TND</small>
+              </span>
+            </div>
+
+            <div class="metric-block-item">
+              <span class="metric-lbl">Solde Restant</span>
+              <span class="metric-val" [class.text-success]="budgetRestant() >= 0" [class.text-error]="budgetRestant() < 0">
+                {{ budgetRestant() | number:'1.0-0' }} <small>TND</small>
+              </span>
+            </div>
+          </div>
+
+          <!-- Jauge de Budget Consommé -->
+          <div class="budget-gauge-wrap">
+            <div class="gauge-meta-labels">
+              <span>Budget consommé</span>
+              <span class="gauge-percentage">{{ pourcentageUtilise() }}%</span>
+            </div>
+            <div class="gauge-rail-track">
+              <div
+                class="gauge-fill-bar"
+                [style.width.%]="pourcentageUtilise()"
+                [class.bar-normal]="pourcentageUtilise() < 80"
+                [class.bar-warning]="pourcentageUtilise() >= 80 && pourcentageUtilise() <= 95"
+                [class.bar-danger]="pourcentageUtilise() > 95"
+              ></div>
+            </div>
+
+            @if (budgetRestant() < 0) {
+              <div class="budget-alert-overrun">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span>Dépassement de budget : {{ -budgetRestant() | number:'1.0-0' }} TND au-delà de l'enveloppe allouée.</span>
+              </div>
+            }
+
+            <!-- Alerte Tri-Chromatique VoyageBudgetService -->
+            @if (budgetSummary()) {
+              <div class="soa-budget-summary-banner" [class.summary-vert]="budgetSummary()?.alerteCode === 'VERT'"
+                                                    [class.summary-orange]="budgetSummary()?.alerteCode === 'ORANGE'"
+                                                    [class.summary-rouge]="budgetSummary()?.alerteCode === 'ROUGE'">
+                <div class="summary-top">
+                  <span class="badge-alert-code"><i class="bi bi-shield-check"></i> Statut SOA : {{ budgetSummary()?.alerteCode }}</span>
+                  <span class="summary-pct">{{ budgetSummary()?.pourcentageConsomme }}% engagé</span>
+                </div>
+                <p class="summary-msg">{{ budgetSummary()?.alerteMessage }}</p>
+              </div>
+            }
+          </div>
+
+          <!-- Estimation & Conseil Financier de l'Orchestrateur SmartTravelPlannerService -->
+          @if (estimationPlan()) {
+            <div style="margin-top: 1.15rem; padding: 1rem; border-radius: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #0066FF;">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.6rem;">
+                <span style="font-weight: 700; font-size: 0.88rem; color: #0A192F;">
+                  <i class="bi bi-stars text-primary"></i> Conseil Orchestrateur SOA
+                </span>
+                <select
+                  class="form-select-mini"
+                  [ngModel]="styleVoyage()"
+                  (ngModelChange)="changerStyleVoyage($event)"
+                  aria-label="Style de séjour"
+                >
+                  <option value="ECO">Style Éco</option>
+                  <option value="STANDARD">Style Standard</option>
+                  <option value="CONFORT">Style Confort</option>
+                </select>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.82rem; color: #475569;">Budget estimé ({{ estimationPlan()?.dureeJours }}j) :</span>
+                <strong style="color: #0066FF; font-size: 1rem;">{{ estimationPlan()?.budgetEstimeTotalTND | number:'1.0-0' }} TND</strong>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 0.75rem; font-size: 0.78rem; color: #334155; margin-bottom: 0.65rem;">
+                <div><i class="bi bi-building"></i> Héberg. : <strong>{{ estimationPlan()?.ventilation?.hebergementTND | number:'1.0-0' }} TND</strong></div>
+                <div><i class="bi bi-cup-hot"></i> Repas : <strong>{{ estimationPlan()?.ventilation?.restaurationTND | number:'1.0-0' }} TND</strong></div>
+                <div><i class="bi bi-train-front"></i> Transp. : <strong>{{ estimationPlan()?.ventilation?.transportTND | number:'1.0-0' }} TND</strong></div>
+                <div><i class="bi bi-ticket-perforated"></i> Visites : <strong>{{ estimationPlan()?.ventilation?.loisirsEtVisitesTND | number:'1.0-0' }} TND</strong></div>
+              </div>
+
+              <p style="margin: 0; font-size: 0.82rem; line-height: 1.45; color: #1E293B;">
+                <i class="bi bi-chat-square-quote text-primary"></i> {{ estimationPlan()?.avisFinancier }}
+              </p>
+            </div>
+          }
+
+          <!-- Équivalences en Devises Étrangères (Exigence 6) -->
+          <div class="currencies-conversion-block">
+            <div class="conv-header-title">
+              <i class="bi bi-currency-exchange text-terracotta"></i>
+              <span>Conversion de Devises en Direct</span>
+            </div>
+
+            <!-- Choix de la devise cible -->
+            <div class="target-devise-picker-row">
+              <label class="text-xs font-semibold text-muted">Devise de destination :</label>
+              <select class="form-select-mini" [ngModel]="deviseCible()" (ngModelChange)="changerDeviseCible($event)">
+                @for (d of devisesDisponibles; track d.code) {
+                  <option [value]="d.code">{{ d.drapeau }} {{ d.code }} &mdash; {{ d.nom }}</option>
+                }
+              </select>
+            </div>
+
+            @if (isLoadingDevise()) {
+              <div class="conv-loading-text"><div class="spinner-official"></div> Actualisation du cours...</div>
+            } @else if (deviseInfo()) {
+              <!-- Carte principale de conversion de la devise cible -->
+              <div class="featured-currency-card">
+                <div class="f-curr-top">
+                  <span class="f-curr-name">{{ deviseInfo()?.nomDevise || deviseCible() }}</span>
+                  <span class="f-curr-badge">{{ deviseCible() }}</span>
+                </div>
+                <div class="f-curr-val">
+                  {{ deviseInfo()?.montantConverti | number:'1.2-2' }} <small>{{ deviseInfo()?.symboleDevise || deviseCible() }}</small>
+                </div>
+                <div class="f-curr-rate">
+                  <span>1 TND = {{ deviseInfo()?.tauxDirect }} {{ deviseCible() }}</span>
+                  <span>&bull;</span>
+                  <span>1 {{ deviseCible() }} &approx; {{ deviseInfo()?.tauxInverse }} TND</span>
+                </div>
+              </div>
+
+              <span class="currency-update-timestamp">
+                <i class="bi bi-clock"></i> ER-API officiel en direct &bull; {{ deviseInfo()?.lastUpdate }}
+              </span>
+            }
+          </div>
+        </div>
+
+        <!-- 2. Radar Météo Satellite (Open-Meteo) -->
+        <div class="detail-panel-box">
+          <div class="panel-header-row">
+            <div class="panel-icon-circle">
+              <i class="bi bi-cloud-sun text-navy"></i>
+            </div>
+            <div>
+              <h3 class="panel-box-title font-serif">Météo Satellite</h3>
+              <span class="panel-subcaption">Prévisions réelles pour {{ voyage()?.destination }}</span>
+            </div>
+          </div>
+
+          @if (isLoadingMeteo()) {
+            <div class="meteo-loading-box">
+              <div class="spinner-official"></div>
+              <span>Connexion au satellite Open-Meteo...</span>
+            </div>
+          } @else if (meteoInfo()?.daily) {
+            <div class="weather-forecast-list">
+              @for (date of meteoInfo()?.daily?.time; track $index) {
+                <div class="weather-row-daily">
+                  <span class="w-date-str">{{ date }}</span>
+                  <div class="w-condition-info">
+                    <i [class]="'bi ' + getWeatherIcon(meteoInfo()?.daily?.weathercode?.[$index] || 0)"></i>
+                    <span>{{ getWeatherLabel(meteoInfo()?.daily?.weathercode?.[$index] || 0) }}</span>
+                  </div>
+                  <div class="w-temps-wrap">
+                    <span class="temp-high">{{ meteoInfo()?.daily?.temperature_2m_max?.[$index] }}°</span>
+                    <span class="temp-low">{{ meteoInfo()?.daily?.temperature_2m_min?.[$index] }}°</span>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="weather-unavailable-box">
+              <i class="bi bi-info-circle"></i>
+              <span>Données météorologiques synchronisées d'après la destination.</span>
+            </div>
+          }
+        </div>
+
+        <!-- 3. Commodités Locales & Lieux Clés (Service Externe 4 - Places API Optimisé) -->
+        <div class="detail-panel-box">
+          <div class="panel-header-row">
+            <div class="panel-icon-circle bg-purple-light">
+              <i class="bi bi-geo-alt-fill text-purple"></i>
+            </div>
+            <div>
+              <h3 class="panel-box-title font-serif">Commodités sur Place</h3>
+              <span class="panel-subcaption">Places API &bull; {{ placesCommodites().length }} lieux découverts</span>
+            </div>
+          </div>
+
+          <!-- Filtres de Catégories de commodités -->
+          <div class="detail-cat-chips-row mb-3">
+            <button class="d-chip-btn" [class.active]="selectedCategoriePlaces() === 'all'" (click)="filtrerCategoriePlaces('all')">Tous</button>
+            <button class="d-chip-btn" [class.active]="selectedCategoriePlaces() === 'pharmacy'" (click)="filtrerCategoriePlaces('pharmacy')">
+              <i class="bi bi-heart-pulse-fill text-danger"></i> Santé
+            </button>
+            <button class="d-chip-btn" [class.active]="selectedCategoriePlaces() === 'restaurant'" (click)="filtrerCategoriePlaces('restaurant')">
+              <i class="bi bi-cup-hot-fill text-warning"></i> Resto
+            </button>
+            <button class="d-chip-btn" [class.active]="selectedCategoriePlaces() === 'bank'" (click)="filtrerCategoriePlaces('bank')">
+              <i class="bi bi-credit-card-2-front-fill text-success"></i> DAB
+            </button>
+            <button class="d-chip-btn" [class.active]="selectedCategoriePlaces() === 'attraction'" (click)="filtrerCategoriePlaces('attraction')">
+              <i class="bi bi-bank text-primary"></i> Culture
+            </button>
+          </div>
+
+          @if (isLoadingPlaces()) {
+            <div class="conv-loading-text"><div class="spinner-official"></div> Recherche instantanée des adresses...</div>
+          } @else if (placesCommodites().length > 0) {
+            <div class="detail-places-list">
+              @for (p of placesCommodites().slice(0, 8); track p.nom) {
+                <div class="detail-place-item">
+                  <div class="dp-icon-frame">
+                    <i [class]="getPlaceCategoryIcon(p.categorie)"></i>
+                  </div>
+                  <div class="detail-place-meta">
+                    <div class="dp-header-row">
+                      <span class="dp-name">{{ p.nom }}</span>
+                      <span class="dp-cat-badge">{{ p.categorie }}</span>
+                    </div>
+                    <span class="dp-sub">{{ p.adresse }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="text-muted small">Aucune adresse trouvée pour cette catégorie.</p>
+          }
+        </div>
+      </div>
+
+      <!-- Colonne Droite : Itinéraire & Activités Journalières (Exigences 3 & 4) -->
+      <div class="detail-main-column">
+        <div class="detail-panel-box">
+          <div class="panel-header-row itinerary-header-with-action">
+            <div class="panel-title-with-icon">
+              <div class="panel-icon-circle">
+                <i class="bi bi-calendar-check text-navy"></i>
+              </div>
+              <div>
+                <h3 class="panel-box-title font-serif">Itinéraire Quotidien & Expériences</h3>
+                <span class="panel-subcaption">{{ activites().length }} étape(s) planifiée(s) pour ce voyage</span>
+              </div>
+            </div>
+
+            <!-- Bouton pour déclencher l'affichage des activités disponibles -->
+            <button
+              type="button"
+              class="btn-trigger-add-activity"
+              [class.btn-active-close]="afficherModuleAjout()"
+              (click)="afficherModuleAjout.set(!afficherModuleAjout())"
+            >
+              <i [class]="afficherModuleAjout() ? 'bi bi-x-lg' : 'bi bi-plus-circle-fill'"></i>
+              <span>{{ afficherModuleAjout() ? 'Fermer l\'ajout' : 'Ajouter des activités' }}</span>
+            </button>
+          </div>
+
+          <!-- ========================================================================= -->
+          <!-- MODULE ENRICHI D'AJOUT D'ACTIVITÉS (AFFICHÉ UNIQUEMENT LORS DU CLIC)       -->
+          <!-- ========================================================================= -->
+          @if (afficherModuleAjout()) {
+            <div class="add-stage-form-box-v2">
+              <div class="add-stage-head-switcher">
+                <div class="ash-title-group">
+                  <i class="bi bi-compass text-primary"></i>
+                  <h4 class="font-serif">Ajouter une activité au voyage</h4>
+                </div>
+
+                <!-- Switcher Catalogue Réel vs Saisie Libre -->
+                <div class="mode-toggle-pill-wrap">
+                  <button
+                    type="button"
+                    class="mode-pill-btn"
+                    [class.active]="modeAjoutActivite() === 'catalogue'"
+                    (click)="modeAjoutActivite.set('catalogue')"
+                  >
+                    <i class="bi bi-stars"></i>
+                    <span>Activités réelles à {{ voyage()?.destination }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="mode-pill-btn"
+                    [class.active]="modeAjoutActivite() === 'personnalise'"
+                    (click)="modeAjoutActivite.set('personnalise')"
+                  >
+                    <i class="bi bi-pencil-square"></i>
+                    <span>Activité personnalisée</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- MODE 1 : CATALOGUE PAR CATÉGORIES DE LA VILLE -->
+              @if (modeAjoutActivite() === 'catalogue') {
+                <div class="catalog-activity-picker-box">
+                  <!-- Bar de configuration Jour & Participants pour l'ajout direct -->
+                  <div class="catalog-quick-config-bar">
+                    <div class="qc-field-wrap">
+                      <label for="jourCatSelect"><i class="bi bi-calendar3"></i> Affecter au Jour :</label>
+                      <input
+                        id="jourCatSelect"
+                        type="number"
+                        class="form-input-official compact-num-input"
+                        [(ngModel)]="jourSelectionneCatalogue"
+                        min="1"
+                        max="60"
+                      />
+                    </div>
+
+                    <div class="qc-field-wrap">
+                      <label for="partCatSelect"><i class="bi bi-people"></i> Participants :</label>
+                      <input
+                        id="partCatSelect"
+                        type="number"
+                        class="form-input-official compact-num-input"
+                        [(ngModel)]="participantsSelectionnesCatalogue"
+                        min="1"
+                        max="50"
+                      />
+                    </div>
+
+                    <span class="qc-hint-text">
+                      <i class="bi bi-info-circle"></i> Cliquez sur « Ajouter » pour intégrer directement l'activité à ce jour.
+                    </span>
+                  </div>
+
+                  <!-- Filtres par Catégories d'activités -->
+                  <div class="activity-category-filter-bar">
+                    <div class="cat-filter-label">
+                      <i class="bi bi-funnel-fill text-primary"></i>
+                      <span>Catégorie :</span>
+                    </div>
+                    <div class="cat-pills-row">
+                      @for (cat of categories; track cat.code) {
+                        <button
+                          type="button"
+                          class="cat-pill-tab"
+                          [class.active]="selectedCategorieActivite() === cat.code"
+                          (click)="selectionnerCategorieActivite(cat.code)"
+                        >
+                          <i [class]="'bi ' + cat.icone"></i>
+                          <span class="cat-pill-name">{{ cat.nom }}</span>
+                          <span class="cat-pill-badge-count">{{ nombreParCategorieCatalogue()[cat.code] || 0 }}</span>
+                        </button>
+                      }
+                    </div>
+                  </div>
+
+                  <!-- Grille des Activités Réelles Disponibles -->
+                  <div class="catalog-activities-cards-grid">
+                    @for (act of catalogueActivitesFiltrees(); track act.titre) {
+                      <div class="cat-activity-card" [class.already-added]="estDejaDansVoyage(act.titre)">
+                        <div class="cac-header-row">
+                          <span class="badge-tag cat-badge-pill" [ngClass]="getCategorieBadge(act.categorie).cssClass">
+                            <i [class]="'bi ' + getCategorieBadge(act.categorie).icone"></i>
+                            {{ getCategorieBadge(act.categorie).nom }}
+                          </span>
+                          @if (estDejaDansVoyage(act.titre)) {
+                            <span class="badge-tag-already-added">
+                              <i class="bi bi-check-circle-fill"></i> Au programme
+                            </span>
+                          }
+                        </div>
+
+                        <h5 class="cac-title">{{ act.titre }}</h5>
+
+                        <div class="cac-meta-row">
+                          <span class="cac-lieu" title="{{ act.lieu }}">
+                            <i class="bi bi-geo-alt-fill text-muted"></i> {{ act.lieu }}
+                          </span>
+                          @if (act.quartier) {
+                            <span class="badge-tag badge-tag-cream cac-quartier">
+                              <i class="bi bi-geo"></i> {{ act.quartier }}
+                            </span>
+                          }
+                        </div>
+
+                        <div class="cac-footer-row">
+                          <div class="cac-price-box">
+                            <span class="cac-unit-p">{{ act.prixUnitaireTND | number:'1.0-0' }} <small>TND/pers.</small></span>
+                            <span class="cac-calc-total">
+                              Total: <strong>{{ (act.prixUnitaireTND * (participantsSelectionnesCatalogue || 1)) | number:'1.0-0' }} TND</strong>
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            class="btn-add-activity-pill"
+                            (click)="ajouterDepuisCatalogue(act)"
+                            [disabled]="isAddingActivite()"
+                          >
+                            <i class="bi bi-plus-lg"></i>
+                            <span>Ajouter (Jour {{ jourSelectionneCatalogue }})</span>
+                          </button>
+                        </div>
+                      </div>
+                    } @empty {
+                      <div class="empty-cat-activities">
+                        <i class="bi bi-compass"></i>
+                        <span>Aucune activité disponible dans cette catégorie pour {{ voyage()?.destination }}.</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+
+              <!-- MODE 2 : FORMULAIRE D'ACTIVITÉ SUR-MESURE -->
+              @if (modeAjoutActivite() === 'personnalise') {
+                <div class="custom-activity-detail-form">
+                  <div class="add-stage-inputs-grid-enhanced">
+                    <div class="field-day-box">
+                      <label for="jourInput">Jour # *</label>
+                      <input
+                        id="jourInput"
+                        type="number"
+                        class="form-input-official"
+                        [(ngModel)]="nouveauJour"
+                        min="1"
+                        max="60"
+                        placeholder="1"
+                      />
+                    </div>
+
+                    <div class="field-category-box">
+                      <label for="catInput">Catégorie *</label>
+                      <select
+                        id="catInput"
+                        class="form-select-official"
+                        [(ngModel)]="nouvelleCategorie"
+                      >
+                        @for (cat of categories; track cat.code) {
+                          @if (cat.code !== 'ALL') {
+                            <option [value]="cat.code">{{ cat.nom }}</option>
+                          }
+                        }
+                      </select>
+                    </div>
+
+                    <div class="field-title-box">
+                      <label for="titreInput">Nom de l'activité / Visite *</label>
+                      <input
+                        id="titreInput"
+                        type="text"
+                        class="form-input-official"
+                        [(ngModel)]="nouveauTitre"
+                        placeholder="Ex: Visite guidée, Croisière, Hammam..."
+                      />
+                    </div>
+
+                    <div class="field-place-box">
+                      <label for="lieuInput">Lieu précis</label>
+                      <input
+                        id="lieuInput"
+                        type="text"
+                        class="form-input-official"
+                        [(ngModel)]="nouveauLieu"
+                        placeholder="Ex: Place Centrale"
+                      />
+                    </div>
+
+                    <div class="field-quarter-box">
+                      <label for="quartierInput">Quartier</label>
+                      <input
+                        id="quartierInput"
+                        type="text"
+                        class="form-input-official"
+                        [(ngModel)]="nouveauQuartier"
+                        placeholder="Ex: Centre Historique"
+                      />
+                    </div>
+
+                    <div class="field-cost-box">
+                      <label for="prixInput">Prix / pers. (TND)</label>
+                      <input
+                        id="prixInput"
+                        type="number"
+                        class="form-input-official"
+                        [(ngModel)]="nouveauPrixUnitaire"
+                        min="0"
+                        step="5"
+                      />
+                    </div>
+
+                    <div class="field-participants-box">
+                      <label for="partInput">Participants</label>
+                      <input
+                        id="partInput"
+                        type="number"
+                        class="form-input-official"
+                        [(ngModel)]="nouveauxParticipants"
+                        min="1"
+                        max="50"
+                      />
+                    </div>
+                  </div>
+
+                  <!-- Total calculé automatiquement et bouton d'ajout -->
+                  <div class="add-stage-submit-row-enhanced">
+                    <div class="auto-calc-preview">
+                      <span class="ac-label">Coût total calculé :</span>
+                      <strong class="ac-value font-serif">{{ coutNouvelleActivite() | number:'1.0-0' }} TND</strong>
+                      <span class="ac-detail">({{ nouveauPrixUnitaire }} TND &times; {{ nouveauxParticipants }} pers.)</span>
+                    </div>
+
+                    <button
+                      (click)="ajouterActivite()"
+                      class="btn-primary"
+                      [disabled]="isAddingActivite()"
+                    >
+                      @if (isAddingActivite()) {
+                        <div class="spinner-official"></div>
+                        <span>Ajout en cours...</span>
+                      } @else {
+                        <i class="bi bi-plus-lg"></i>
+                        <span>Ajouter à l'Itinéraire</span>
+                      }
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Timeline Journalière des Activités avec Quartier, Participants et Prix -->
+          @if (activites().length === 0) {
+            <div class="empty-itinerary-box">
+              <i class="bi bi-compass"></i>
+              <h4 class="font-serif">Aucune activité enregistrée</h4>
+              <p>Cliquez sur « Ajouter des activités » ci-dessus pour planifier vos visites et suivre la ventilation de votre budget.</p>
+            </div>
+          } @else {
+            <div class="itinerary-timeline-container">
+              @for (groupe of activitesParJour(); track groupe[0]) {
+                <div class="day-chapter-block">
+                  <div class="day-header-interactive-row">
+                    <div class="day-stamp-badge">
+                      <i class="bi bi-sun-fill"></i>
+                      <span>JOUR {{ groupe[0] }}</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="btn-quick-add-day"
+                      (click)="ouvrirAjoutPourJour(groupe[0])"
+                      title="Ajouter une activité pour le Jour {{ groupe[0] }}"
+                    >
+                      <i class="bi bi-plus-lg"></i>
+                      <span>Ajouter au Jour {{ groupe[0] }}</span>
+                    </button>
+                  </div>
+
+                  <div class="activities-stage-list">
+                    @for (act of groupe[1]; track act.id) {
+                      <div class="activity-stage-item" [class.is-editing]="activiteEnEdition() === act.id">
+                        @if (activiteEnEdition() === act.id) {
+                          <!-- Formulaire de modification inline -->
+                          <div class="activity-inline-edit-box">
+                            <div class="inline-edit-header-row">
+                              <span class="inline-edit-title font-serif"><i class="bi bi-pencil-square text-primary"></i> Modifier l'activité</span>
+                              <span class="inline-edit-hint">Modifiez les paramètres puis validez</span>
+                            </div>
+                            <div class="inline-edit-fields-grid">
+                              <div class="inline-field flex-2">
+                                <label>Titre de l'activité *</label>
+                                <input type="text" class="form-input-official compact-input" [(ngModel)]="editTitre" />
+                              </div>
+                              <div class="inline-field flex-1">
+                                <label>Déplacer vers :</label>
+                                <select class="form-select-official compact-input" [(ngModel)]="editJour">
+                                  @for (j of joursVoyage(); track j) {
+                                    <option [value]="j">Jour {{ j }}</option>
+                                  }
+                                </select>
+                              </div>
+                              <div class="inline-field flex-1">
+                                <label>Prix TND/pers.</label>
+                                <input type="number" class="form-input-official compact-input" [(ngModel)]="editPrixUnitaire" min="0" />
+                              </div>
+                              <div class="inline-field flex-1">
+                                <label>Participants</label>
+                                <input type="number" class="form-input-official compact-input" [(ngModel)]="editNbParticipants" min="1" max="50" />
+                              </div>
+                            </div>
+                            <div class="inline-edit-actions">
+                              <span class="inline-edit-calc">
+                                Coût recalculé : <strong>{{ ((editPrixUnitaire || 0) * (editNbParticipants || 1)) | number:'1.0-0' }} TND</strong>
+                              </span>
+                              <div class="inline-actions-btns">
+                                <button type="button" class="btn-cancel-inline" (click)="annulerEditionActivite()">
+                                  <i class="bi bi-x-lg"></i> Annuler
+                                </button>
+                                <button type="button" class="btn-save-inline" (click)="sauvegarderEditionActivite(act)">
+                                  <i class="bi bi-check-lg"></i> Enregistrer
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        } @else {
+                          <!-- Affichage normal de l'activité avec actions de gestion -->
+                          <div class="stage-info-left">
+                            <div class="stage-dot-indicator"></div>
+                            <div class="stage-naming-stack">
+                              <div class="stage-title-cat-row">
+                                <span class="stage-title-text">{{ act.titre }}</span>
+                                <span class="badge-tag cat-badge-pill" [ngClass]="getCategorieBadge(act.categorie).cssClass">
+                                  <i [class]="'bi ' + getCategorieBadge(act.categorie).icone"></i>
+                                  {{ getCategorieBadge(act.categorie).nom }}
+                                </span>
+                              </div>
+                              <div class="stage-meta-pills-row">
+                                @if (act.lieu) {
+                                  <span class="stage-location-text">
+                                    <i class="bi bi-geo-alt"></i> {{ act.lieu }}
+                                  </span>
+                                }
+                                @if (act.quartier) {
+                                  <span class="badge-tag badge-tag-cream stage-quarter-tag">
+                                    <i class="bi bi-geo"></i> {{ act.quartier }}
+                                  </span>
+                                }
+                                @if (act.nbParticipants) {
+                                  <span class="stage-part-tag">
+                                    <i class="bi bi-people"></i> {{ act.nbParticipants }} pers.
+                                  </span>
+                                }
+                                @if (act.prixUnitaire) {
+                                  <span class="stage-unit-tag">
+                                    {{ act.prixUnitaire | number:'1.0-0' }} TND/pers.
+                                  </span>
+                                }
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="stage-actions-right">
+                            <span class="stage-cost-badge">
+                              {{ (act.coutEstime || ((act.prixUnitaire || 0) * (act.nbParticipants || 1))) | number:'1.0-0' }} <small>TND</small>
+                            </span>
+
+                            <!-- Sélecteur rapide : Déplacer vers un autre jour -->
+                            <div class="day-reassign-wrap" title="Déplacer vers un autre jour">
+                              <select
+                                class="select-move-day"
+                                [ngModel]="act.jour"
+                                (ngModelChange)="deplacerActiviteVersJour(act, $event)"
+                              >
+                                @for (j of joursVoyage(); track j) {
+                                  <option [value]="j">Jour {{ j }}</option>
+                                }
+                              </select>
+                            </div>
+
+                            <!-- Bouton Modifier l'activité -->
+                            <button
+                              type="button"
+                              (click)="demarrerEditionActivite(act)"
+                              class="btn-edit-stage"
+                              title="Modifier cette activité"
+                              aria-label="Modifier l'activité"
+                            >
+                              <i class="bi bi-pencil"></i>
+                            </button>
+
+                            <!-- Bouton Supprimer l'activité -->
+                            <button
+                              type="button"
+                              (click)="supprimerActivite(act.id)"
+                              class="btn-delete-stage"
+                              title="Supprimer cette activité"
+                              aria-label="Supprimer l'activité"
+                            >
+                              <i class="bi bi-trash3"></i>
+                            </button>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

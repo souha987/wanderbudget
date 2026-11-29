@@ -1,0 +1,156 @@
+<div class="trips-management-page container">
+  <!-- En-tête -->
+  <header class="trips-header-block">
+    <div class="header-breadcrumbs">
+      <a routerLink="/" class="breadcrumb-link"><i class="bi bi-house"></i> Accueil</a>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-current">Mes Voyages</span>
+    </div>
+
+    <div class="header-main-row">
+      <div>
+        <span class="badge-tag badge-tag-terracotta">GESTION DU SÉJOUR</span>
+        <h1 class="page-title font-serif">Mes Voyages &amp; Itinéraires</h1>
+        <p class="page-subtitle">
+          Consultez vos carnets de bord, ajustez les étapes journalières et gérez vos budgets de voyage en temps réel.
+        </p>
+      </div>
+
+      <div class="trips-top-actions">
+        <a routerLink="/voyages/nouveau" class="btn-primary">
+          <i class="bi bi-plus-lg"></i>
+          <span>Planifier un Nouveau Voyage</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Barre de Contrôle & Tri -->
+    <div class="trips-controls-card">
+      <div class="search-input-wrapper">
+        <i class="bi bi-search search-icon"></i>
+        <input
+          type="text"
+          class="form-input-official with-icon"
+          placeholder="Rechercher parmi mes voyages (ex: Kyoto, Paris, Istanbul...)"
+          [(ngModel)]="searchQuery"
+        />
+        @if (searchQuery()) {
+          <button (click)="searchQuery.set('')" class="btn-clear-search">
+            <i class="bi bi-x-circle"></i>
+          </button>
+        }
+      </div>
+
+      <div class="sort-selector-wrap">
+        <label for="sortBySelect"><i class="bi bi-sort-down"></i> Trier par :</label>
+        <select
+          id="sortBySelect"
+          class="form-input-official sort-select"
+          [ngModel]="sortBy()"
+          (ngModelChange)="sortBy.set($event)"
+        >
+          <option value="date">Date de création / Ordre</option>
+          <option value="budget">Budget le plus élevé (TND)</option>
+          <option value="destination">Destination (A &rarr; Z)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- États de chargement & Erreur -->
+  @if (isLoading()) {
+    <div class="state-feedback-card">
+      <div class="spinner-official"></div>
+      <p>Chargement de vos voyages...</p>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="state-feedback-card error-card">
+      <i class="bi bi-exclamation-triangle"></i>
+      <span>{{ errorMessage() }}</span>
+      <button (click)="chargerVoyages()" class="btn-secondary btn-sm">Réessayer</button>
+    </div>
+  }
+
+  <!-- Liste des Voyages -->
+  @if (!isLoading() && !errorMessage()) {
+    @if (filteredVoyages().length === 0) {
+      <div class="state-feedback-card empty-card">
+        <i class="bi bi-compass"></i>
+        <h3 class="font-serif">Aucun voyage planifié</h3>
+        <p>Commencez dès maintenant en créant votre premier itinéraire de voyage.</p>
+        <a routerLink="/voyages/nouveau" class="btn-primary">
+          <i class="bi bi-plus-lg"></i>
+          <span>Planifier un voyage</span>
+        </a>
+      </div>
+    } @else {
+      <div class="trips-management-grid">
+        @for (v of filteredVoyages(); track v.id) {
+          <div class="trip-card-detailed" [routerLink]="['/voyages', v.id]">
+            <!-- Visual Frame -->
+            <div class="trip-visual-frame">
+              <img [src]="getPhoto(v.destination)" [alt]="v.destination" class="trip-photo" />
+              <div class="trip-visual-overlay"></div>
+
+              <div class="trip-dates-badge">
+                <i class="bi bi-calendar-event"></i>
+                <span>{{ v.dateDepart }} &mdash; {{ v.dateRetour }}</span>
+              </div>
+            </div>
+
+            <!-- Body Details -->
+            <div class="trip-card-body">
+              <div class="trip-head-row">
+                <h3 class="trip-card-city font-serif">{{ v.destination }}</h3>
+                <span class="trip-travelers-pill">
+                  <i class="bi bi-people"></i> {{ v.nbVoyageurs }} voyageur(s)
+                </span>
+              </div>
+
+              <!-- Jauge de Budget -->
+              <div class="trip-budget-status-box">
+                <div class="trip-budget-labels">
+                  <span>Activités programmées : <strong>{{ getDepenses(v) | number:'1.0-0' }} TND</strong></span>
+                  <span>Budget : <strong>{{ v.budgetTND | number:'1.0-0' }} TND</strong></span>
+                </div>
+
+                <div class="trip-progress-rail">
+                  <div
+                    class="trip-progress-fill"
+                    [style.width.%]="getPourcentage(v)"
+                    [class.fill-warning]="getPourcentage(v) > 80 && getPourcentage(v) <= 95"
+                    [class.fill-danger]="getPourcentage(v) > 95"
+                  ></div>
+                </div>
+
+                <div class="trip-budget-footer-row">
+                  <span class="trip-pct-text">Consommé : <strong>{{ getPourcentage(v) }}%</strong></span>
+                  @if (v.id && convertedEur()[v.id]) {
+                    <span class="trip-eur-text">&approx; {{ convertedEur()[v.id] | number:'1.0-0' }} EUR</span>
+                  }
+                </div>
+              </div>
+
+              <!-- Boutons d'Action -->
+              <div class="trip-card-actions-row">
+                <a [routerLink]="['/voyages', v.id]" class="btn-primary btn-sm" (click)="$event.stopPropagation()">
+                  <i class="bi bi-eye"></i>
+                  <span>Consulter le Dossier</span>
+                </a>
+                <a [routerLink]="['/voyages', v.id, 'edit']" class="btn-secondary btn-sm" (click)="$event.stopPropagation()">
+                  <i class="bi bi-pencil"></i>
+                  <span>Modifier</span>
+                </a>
+                <button (click)="supprimerVoyage(v.id, v.destination, $event)" class="btn-destructive btn-sm" title="Supprimer">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>
