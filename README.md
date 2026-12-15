@@ -4,6 +4,14 @@
 
 ---
 
+## 🎬 Démonstration
+
+Une vidéo complète d'exécution de l'application (Backend Spring Boot + Frontend Angular) est disponible dans [`docs/demo.webm`](docs/demo.webm) :
+
+- [▶️ Voir / Télécharger la vidéo de démonstration (`docs/demo.webm`)](docs/demo.webm)
+
+---
+
 ## 🏗️ Architecture du Projet
 
 Le projet suit les principes SOA en découplant les fonctionnalités métier et en orchestrant plusieurs services internes et externes :
