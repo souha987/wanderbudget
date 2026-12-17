@@ -6,9 +6,9 @@
 
 ## 🎬 Démonstration
 
-Une vidéo complète d'exécution de l'application (Backend Spring Boot + Frontend Angular) est disponible dans [`docs/demo.webm`](docs/demo.webm) :
+https://github.com/user-attachments/assets/af284a8a-560b-46b1-bce5-3c441f9a6bcc
 
-- [▶️ Voir / Télécharger la vidéo de démonstration (`docs/demo.webm`)](docs/demo.webm)
+> Une copie locale de la vidéo (H.264, 720p, `faststart`) est également disponible dans [`docs/demo.mp4`](docs/demo.mp4).
 
 ---
 
@@ -47,11 +47,12 @@ L'application consomme et expose les services suivants :
 
 | Service | Fournisseur / Protocole | Rôle dans l'application | Endpoint Backend |
 |---|---|---|---|
-| **Gestion des Voyages** | REST interne / JPA | CRUD complet des voyages (dates, destination, budget TND, voyageurs) | `GET, POST, PUT, DELETE /api/voyages` |
-| **Planning d'Activités** | REST interne / JPA | Organisation des visites jour par jour et calcul des dépenses | `GET, POST, DELETE /api/voyages/{id}/activites` |
-| **Prévisions Météo** | **Open-Meteo REST API** | Températures min/max et conditions météo sur la durée du séjour | `GET /api/meteo?lat=..&lon=..&dateDepart=..&dateRetour=..` |
-| **Conversion Multi-Devises**| **ER-API (Exchange Rates)** | Conversion en direct du budget TND vers EUR (€), USD ($), GBP (£), MAD | `GET /api/devise?montant=..` |
-| **Guides & Photos** | **Wikipedia REST API** | Récupération automatique du résumé et de la photo de couverture | `GET /api/wiki?destination=..` |
+| **Gestion des Voyages (`VoyageBudgetService`)** | Service Interne 1 (REST / JPA) | CRUD des voyages, suivi des dépenses en TND, calcul du solde restant et alertes tri-chromatiques | `GET, POST, PUT, DELETE /api/voyages` |
+| **Orchestrateur (`SmartTravelPlannerService`)** | Service Interne 2 (Composite) | Agrégation des 4 services externes pour estimer le budget journalier (Hébergement, Repas, Transport, Visites) | `POST /api/planner/estimate` |
+| **Prévisions Météo** | **Open-Meteo REST API** (Externe 1) | Températures min/max et conditions météo sur la durée du séjour | `GET /api/meteo?lat=..&lon=..&dateDepart=..&dateRetour=..` |
+| **Conversion Multi-Devises**| **ER-API (Exchange Rates)** (Externe 2) | Conversion en direct du budget TND vers EUR (€), USD ($), GBP (£), MAD | `GET /api/devise?montant=..` |
+| **Guides & Photos** | **Wikipedia REST API** (Externe 3) | Récupération automatique du résumé et de la photo de couverture | `GET /api/wiki?destination=..` |
+| **Lieux & Commodités** | **Places & Amenities API** (Externe 4) | Localisation par catégorie : Pharmacies/Santé, Restaurants, Banques/DAB, Culture | `GET /api/places?destination=..&categorie=..` |
 
 ---
 
