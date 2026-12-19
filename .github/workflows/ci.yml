@@ -20,7 +20,7 @@ jobs:
           java-version: '21'
           cache: 'maven'
       - name: Build & compile Spring Boot backend
-        run: chmod +x mvnw && ./mvnw test-compile
+        run: mvn test-compile
 
   frontend:
     runs-on: ubuntu-latest
