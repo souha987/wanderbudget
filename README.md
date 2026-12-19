@@ -1,5 +1,7 @@
 # 🌍 WanderBudget — Plateforme SOA de Planification & Budget de Voyages
 
+[![WanderBudget CI](https://github.com/souha987/wanderbudget/actions/workflows/ci.yml/badge.svg)](https://github.com/souha987/wanderbudget/actions/workflows/ci.yml)
+
 **WanderBudget** est une application web moderne basée sur une **Architecture Orientée Services (SOA)** permettant aux voyageurs de planifier leurs séjours, de piloter leur budget en **Dinars Tunisiens (TND)** et de consommer des services tiers en temps réel (météo, conversion de devises, données encyclopédiques).
 
 ---
